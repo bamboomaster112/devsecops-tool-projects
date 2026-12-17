@@ -10,12 +10,13 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt
 
-# A real user, and COPY instead of ADD.
+# A real user, and COPY instead of ADD. USER uses the numeric UID so Kubernetes
+# runAsNonRoot can verify it without reading /etc/passwd (DL3066).
 RUN useradd --create-home --uid 10001 app
 WORKDIR /home/app
 COPY --chown=app:app app.py ./
 
-USER app
+USER 10001
 HEALTHCHECK --interval=30s --timeout=3s CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
 EXPOSE 8000
 CMD ["python", "app.py"]

@@ -26,11 +26,12 @@
 | 07 | `pip install flask` unpinned, cache kept | DL3013, DL3042 | a hijacked release lands in your next build |
 | 08 | `ADD` for a local file | DL3020 | ADD also unpacks archives and fetches URLs |
 | 09 | base image from an untrusted registry | DL3026 | code from a stranger, by policy |
-| 10 | `for f in $(ls ...)`, unquoted `$f` | SC2045, SC2086 | odd file names break the loop: path tricks start here |
+| 10 | `for f in $(ls ...)`, unquoted `$f` | SC2086 | odd file names split into several words: path tricks start here |
 | 11 | no `owner` label | DL3049 | nobody knows who must patch it |
 
 `fixed/Dockerfile` applies every lesson: trusted registry, pinned packages, `pipefail`,
-`COPY`, a real user, labels and a health check. `run.sh` checks that it passes the policy,
+`COPY`, a real user with a numeric UID (`USER 10001`, which Kubernetes `runAsNonRoot` can
+verify), labels and a health check. `run.sh` checks that it passes the policy,
 builds, and runs as `app`.
 
 ## How this makes you safer

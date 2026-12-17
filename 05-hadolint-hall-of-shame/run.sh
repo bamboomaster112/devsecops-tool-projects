@@ -62,7 +62,9 @@ step "5. Reports for CI: SARIF for GitHub code scanning, checkstyle for Jenkins"
 hadolint --no-fail --format sarif "$HERE"/shame/*.Dockerfile > "$OUT/hall-of-shame.sarif"
 hadolint --no-fail --format checkstyle "$HERE"/shame/*.Dockerfile > "$OUT/hall-of-shame.checkstyle.xml"
 results=$(jq '[.runs[].results[]] | length' "$OUT/hall-of-shame.sarif")
-expect_ge "findings in the SARIF report" "$results" "$total"
+files=$(jq '[.runs[].results[].locations[0].physicalLocation.artifactLocation.uri] | unique | length' "$OUT/hall-of-shame.sarif")
+note "$results findings across $files files (09 and 11 need hadolint.yaml, so they are linted without policy here)"
+expect_ge "exhibits with at least one finding in the SARIF report" "$files" 9
 note "upload out/hall-of-shame.sarif with github/codeql-action/upload-sarif to see them inline on PRs"
 
 note "finished in $(( $(date +%s) - start ))s; reports are in out/"
