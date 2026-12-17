@@ -71,7 +71,7 @@ COSIGN_PASSWORD="$(cat "$EVIL/password")" cosign sign-blob --yes --key "$EVIL/co
   --signing-config "$EVIL/signing-config.json" --bundle "$MIRROR/manifest.json.bundle" \
   "$MIRROR/manifest.json" >/dev/null 2>&1
 check "the attacker's signature is valid for the attacker's own key" \
-  cosign verify-blob --key "$EVIL/cosign.pub" --bundle "$MIRROR/manifest.json.bundle" \
+  quiet cosign verify-blob --key "$EVIL/cosign.pub" --bundle "$MIRROR/manifest.json.bundle" \
   --insecure-ignore-tlog=true "$MIRROR/manifest.json"
 out="$(install_rc)"; echo "$out" | grep -v '^rc='
 expect_eq "but the client only trusts the pinned publisher key" "$(tail -1 <<<"$out")" "rc=10"

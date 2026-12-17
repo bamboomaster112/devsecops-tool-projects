@@ -41,6 +41,9 @@ expect_ge() {
   if [[ "$2" =~ ^[0-9]+$ ]] && (( $2 >= $3 )); then pass "$1 ($2)"; else fail "$1 (got '$2', expected at least $3)"; fi
 }
 
+# quiet <command...>: run a command for its exit code only
+quiet() { "$@" >/dev/null 2>&1; }
+
 # jqt <filter> <file>: true when the jq filter produces a truthy result (prints nothing)
 jqt() { jq -e "$@" >/dev/null 2>&1; }
 

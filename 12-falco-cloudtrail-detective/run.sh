@@ -29,12 +29,14 @@ step "1. Write the logs: a normal day, then a busy night"
 python3 "$HERE/make_trail.py" "$OUT/logs"
 
 step "2. Run Falco over them"
-docker run --rm --network none \
+# HOST_ROOT=/ points Falco's process table at the container's own /proc (it never sees the
+# host's), and --disable-source syscall turns the system-call source off completely.
+docker run --rm --network none -e HOST_ROOT=/ \
   -v "$HERE/falco.yaml:/kbx/falco.yaml:ro" \
   -v "$HERE/rules:/kbx/rules:ro" \
   -v "$PLUGINS:/kbx/plugins:ro" \
   -v "$OUT/logs:/kbx/logs:ro" \
-  --entrypoint /usr/bin/falco "$FALCO_IMAGE" -c /kbx/falco.yaml \
+  --entrypoint /usr/bin/falco "$FALCO_IMAGE" -c /kbx/falco.yaml --disable-source syscall \
   > "$OUT/alerts.jsonl" 2> "$OUT/falco.log"
 rc=$?
 grep -E 'Loading plugin|Loading rules|Events detected|Rule counts|Triggered rules' "$OUT/falco.log" | sed 's/^/    /' | head -8
