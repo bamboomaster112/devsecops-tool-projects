@@ -43,6 +43,30 @@ Then open a project's README and follow it, or run it directly:
 ./run-all.sh 06 09 12              # only some of them
 ```
 
+## Measured run
+
+A fresh clone on the KodeBox (17 December 2026), `./run-all.sh` with warm vulnerability
+databases and base images already pulled:
+
+| Project | Result | Time | Checks |
+|---|---|---|---|
+| 01 Trivy | PASS | 10s | 13 |
+| 02 Grype | PASS | 276s | 10 |
+| 03 Syft | PASS | 264s | 8 |
+| 04 Cosign | PASS | 22s | 16 |
+| 05 Hadolint | PASS | 10s | 16 |
+| 06 Gitleaks | PASS | 55s | 13 |
+| 07 Dockle | PASS | 116s | 11 |
+| 08 Semgrep | PASS | 70s | 11 |
+| 09 Checkov | PASS | 82s | 14 |
+| 10 Bandit | PASS | 16s | 12 |
+| 11 Kyverno CLI | PASS | 29s | 7 |
+| 12 Falco | PASS | 4s | 11 |
+| **All twelve** | **PASS** | **954s (about 16 minutes)** | **142** |
+
+Grype and Syft dominate because each scan loads a large database or walks a whole image
+on 2 vCPU. The first run of project 01 is about 40 seconds while Trivy pulls its image.
+
 ## The box
 
 Built for the KodeKloud KodeBox with the DevSecOps Toolkit: Ubuntu 24.04.5, 2 vCPU, 4 GB RAM,
