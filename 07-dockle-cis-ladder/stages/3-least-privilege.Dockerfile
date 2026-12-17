@@ -1,5 +1,5 @@
 # Rung 3: run as that user, and tell the runtime how to check health.
-FROM python:3.13-slim
+FROM python:3.13-slim-bookworm
 RUN useradd --create-home --uid 10001 app
 WORKDIR /app
 COPY --chown=app:app app.py /app/app.py

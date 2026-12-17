@@ -13,6 +13,10 @@
 - **PwnKit** (CVE-2021-4034) was a bug in `pkexec`, a **setuid-root** program installed by
   default on every major Linux distribution. It had been there for more than 12 years.
   A program without the setuid bit cannot be that kind of door to root.
+- Scanners age too. The Debian 13 based `python:3.13-slim` cleans its package lists with
+  `apt-get dist-clean`, which Dockle 0.4.15's DKL-DI-0005 check does not recognise, so it
+  reports a FATAL the image does not really have. The ladder uses `python:3.13-slim-bookworm`
+  (Debian 12, `rm -rf /var/lib/apt/lists/*`) so every finding you see is a real one.
 - Docker began **retiring Docker Content Trust** in July 2025. Dockle's content-trust check
   (CIS-DI-0005) is therefore accepted on purpose here, in `.dockleignore`, with the reason
   written next to it.

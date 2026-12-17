@@ -47,8 +47,9 @@ check "rung 1: no credential findings left" \
 expect_eq "rung 2: FATAL findings" "${FATAL_2:-?}" "0"
 expect_eq "rung 3: WARN findings (non-root user is set)" "${WARN_3:-?}" "0"
 expect_eq "rung 4: FATAL + WARN + INFO" "$(( ${FATAL_4:-9} + ${WARN_4:-9} + ${INFO_4:-9} ))" "0"
-check "the ignored check is visible and explained, not silently dropped" \
-  jqt '[.details[] | select(.code == "CIS-DI-0005" and .level == "IGNORE")] | length == 1' "$OUT/rung-4.json"
+check "CIS-DI-0005 is ignored on purpose, and .dockleignore says why" \
+  bash -c "grep -q '^CIS-DI-0005' '$HERE/.dockleignore' && grep -q 'retiring DCT' '$HERE/.dockleignore' \
+    && jq -e '[.details[] | select(.code == \"CIS-DI-0005\")] | length == 0' '$OUT/rung-4.json' >/dev/null"
 
 step "Why rung 4 matters: setuid programs are doors to root"
 before="$(docker run --rm --entrypoint sh kbx/dockle-ladder:3 -c 'find / -xdev -perm /6000 -type f 2>/dev/null' | tr '\n' ' ')"

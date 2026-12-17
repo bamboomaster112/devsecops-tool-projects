@@ -5,7 +5,7 @@
 #   Kyverno CLI                     -> /usr/local/bin/kyverno (SHA-256 checked against the release)
 #   Falco plugins (cloudtrail, json) -> ~/.kbx/falco-plugins (falcoctl checks their signatures,
 #                                       then this script checks the SHA-256 we tested with)
-#   Base images                     -> python:3.13-slim, nginx:alpine, falcosecurity/falco
+#   Base images                     -> python:3.13-slim(-bookworm), python:3.8-slim, nginx:alpine, Falco
 #
 # Safe to re-run: anything already at the pinned version is skipped.
 set -euo pipefail
@@ -70,7 +70,7 @@ else
 fi
 
 # --- Images ---------------------------------------------------------------------
-for image in python:3.13-slim python:3.8-slim nginx:alpine "$FALCO_IMAGE" "$FALCOCTL_IMAGE"; do
+for image in python:3.13-slim python:3.13-slim-bookworm python:3.8-slim nginx:alpine "$FALCO_IMAGE" "$FALCOCTL_IMAGE"; do
   if docker image inspect "$image" >/dev/null 2>&1; then
     skip "$image" "local"
   else
