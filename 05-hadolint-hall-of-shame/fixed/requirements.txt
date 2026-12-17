@@ -1,0 +1,2 @@
+# Pin every package with == and keep this file in review, e.g.:
+# flask==3.1.2

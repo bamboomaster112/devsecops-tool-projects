@@ -1,0 +1,5 @@
+# Python-based security tools used by the projects, pinned to the versions tested on the KodeBox.
+# (Checkov also brings PyYAML, which project 10 uses for one of its demos.)
+semgrep==1.186.0
+checkov==3.4.6
+bandit==1.9.4

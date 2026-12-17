@@ -1,0 +1,20 @@
+# A friendly bot that thanks contributors. Four real-world CI mistakes in twenty lines.
+# (This file lives in a sub-folder, so GitHub never runs it: it is only a scan target.)
+name: PR greeter
+on:
+  pull_request_target:          # runs with the base repo's secrets, even for forks
+    types: [opened, synchronize]
+permissions: write-all          # every token scope, for a job that only posts a comment
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4                       # a moving tag, not a commit SHA
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}  # checks out the fork's code
+      - name: Say thanks
+        run: echo "Thanks for '${{ github.event.pull_request.title }}'"   # title goes into the shell
+      - name: Build preview
+        run: make preview
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}       # ...and the fork's Makefile gets the secret

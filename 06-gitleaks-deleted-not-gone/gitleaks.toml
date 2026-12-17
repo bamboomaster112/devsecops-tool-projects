@@ -1,0 +1,17 @@
+# Gitleaks config: all built-in rules, plus one for this company's own token format.
+title = "KodeBox lab rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "kbx-live-api-token"
+description = "KodeBox live API token (kbx_live_ followed by 32 hex characters)"
+regex = '''\bkbx_live_[0-9a-f]{32}\b'''
+keywords = ["kbx_live_"]
+tags = ["internal", "api-token"]
+
+  # The documented placeholder in our README is all zeros; never report it.
+  [[rules.allowlists]]
+  description = "documented placeholder"
+  regexes = ['''kbx_live_0{32}''']

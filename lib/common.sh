@@ -1,0 +1,76 @@
+# Shared helpers for every project: headings, PASS/FAIL checks and a summary line.
+# Source it from a project script:   source "$(dirname "$0")/../lib/common.sh"
+# shellcheck shell=bash
+
+# Python tools (Semgrep, Checkov, Bandit) live in a venv; put it first on PATH.
+export PATH="$HOME/.venvs/devsecops/bin:$HOME/.local/bin:$PATH"
+
+KBX_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+KBX_PASS=0
+KBX_FAIL=0
+
+if [[ -t 1 ]]; then
+  C_CYAN=$'\033[1;36m'; C_GREEN=$'\033[1;32m'; C_RED=$'\033[1;31m'
+  C_YELLOW=$'\033[1;33m'; C_DIM=$'\033[2m'; C_OFF=$'\033[0m'
+else
+  C_CYAN=''; C_GREEN=''; C_RED=''; C_YELLOW=''; C_DIM=''; C_OFF=''
+fi
+
+banner() {  # banner "<project title>" "<one-line idea>"
+  printf '\n%s%s%s\n%s%s%s\n' "$C_CYAN" "$1" "$C_OFF" "$C_DIM" "$2" "$C_OFF"
+}
+step() { printf '\n%s==> %s%s\n' "$C_CYAN" "$*" "$C_OFF"; }
+note() { printf '    %s\n' "$*"; }
+fact() { printf '    %sFACT%s %s\n' "$C_YELLOW" "$C_OFF" "$*"; }
+pass() { KBX_PASS=$((KBX_PASS + 1)); printf '  %sPASS%s %s\n' "$C_GREEN" "$C_OFF" "$*"; }
+fail() { KBX_FAIL=$((KBX_FAIL + 1)); printf '  %sFAIL%s %s\n' "$C_RED" "$C_OFF" "$*"; }
+
+# check "<message>" <command...>  -> PASS when the command succeeds
+check() {
+  local msg="$1"; shift
+  if "$@"; then pass "$msg"; else fail "$msg"; fi
+}
+
+# expect_eq "<message>" <actual> <expected>
+expect_eq() {
+  if [[ "$2" == "$3" ]]; then pass "$1 ($2)"; else fail "$1 (got '$2', expected '$3')"; fi
+}
+
+# expect_ge "<message>" <actual> <minimum>
+expect_ge() {
+  if [[ "$2" =~ ^[0-9]+$ ]] && (( $2 >= $3 )); then pass "$1 ($2)"; else fail "$1 (got '$2', expected at least $3)"; fi
+}
+
+# jqt <filter> <file>: true when the jq filter produces a truthy result (prints nothing)
+jqt() { jq -e "$@" >/dev/null 2>&1; }
+
+need() {  # need <command...>  -> stop early with a hint when a tool is missing
+  local c
+  for c in "$@"; do
+    command -v "$c" >/dev/null 2>&1 || {
+      echo "missing command: $c (run ./setup/install-extras.sh, then source ~/.bashrc)" >&2
+      exit 2
+    }
+  done
+}
+
+# Each project writes everything it generates to <project>/out (ignored by git).
+out_dir() {
+  local dir="$1/out"
+  rm -rf "$dir" && mkdir -p "$dir"
+  printf '%s' "$dir"
+}
+
+# Random lowercase hex, used to build fake secrets at run time so the repo itself
+# never contains anything that looks like a credential.
+rand_hex() { python3 -c "import secrets,sys; print(secrets.token_hex(int(sys.argv[1])))" "${1:-16}"; }
+rand_alnum() {
+  python3 -c "import secrets,string,sys; a=string.ascii_letters+string.digits; print(''.join(secrets.choice(a) for _ in range(int(sys.argv[1]))))" "${1:-36}"
+}
+
+summary() {  # summary "<project name>"  -> prints the tally, returns non-zero on any FAIL
+  local color="$C_GREEN"
+  (( KBX_FAIL > 0 )) && color="$C_RED"
+  printf '\n%s%s: %d passed, %d failed%s\n' "$color" "$1" "$KBX_PASS" "$KBX_FAIL" "$C_OFF"
+  (( KBX_FAIL == 0 ))
+}

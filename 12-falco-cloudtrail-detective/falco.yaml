@@ -1,0 +1,28 @@
+# Falco configuration for this project: no kernel driver at all, only the CloudTrail
+# plugin as the event source. Falco reads the log files, applies the rules and exits.
+engine:
+  kind: nodriver
+
+plugins:
+  - name: cloudtrail
+    library_path: /kbx/plugins/libcloudtrail.so
+    init_config: ""
+    open_params: "/kbx/logs"
+  - name: json
+    library_path: /kbx/plugins/libjson.so
+    init_config: ""
+
+load_plugins: [cloudtrail, json]
+
+rules_files:
+  - /kbx/rules/kbx_cloudtrail_rules.yaml
+
+priority: debug
+json_output: true
+json_include_output_property: true
+json_include_tags_property: true
+stdout_output:
+  enabled: true
+log_stderr: true
+log_syslog: false
+log_level: info

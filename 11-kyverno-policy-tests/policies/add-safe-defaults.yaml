@@ -1,0 +1,29 @@
+# Mutate instead of reject: add two safe defaults when a pod does not set them.
+#  - automountServiceAccountToken: false  (no Kubernetes API token inside the pod unless asked)
+#  - seccompProfile: RuntimeDefault       (the runtime's syscall filter instead of none)
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: add-safe-defaults
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+  matchConditions:
+    - name: token-not-set
+      expression: "!has(object.spec.automountServiceAccountToken)"
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{
+            spec: Object.spec{
+              automountServiceAccountToken: false,
+              securityContext: Object.spec.securityContext{
+                seccompProfile: Object.spec.securityContext.seccompProfile{type: "RuntimeDefault"}
+              }
+            }
+          }

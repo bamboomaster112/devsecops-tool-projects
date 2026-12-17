@@ -1,0 +1,13 @@
+rules:
+  - id: kbx-flask-debug
+    message: >-
+      Flask's debug mode starts the Werkzeug interactive debugger, which can run Python code
+      sent from a browser. Never ship debug=True.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-489: Active Debug Code"
+    pattern: $APP.run(..., debug=True, ...)
+    fix-regex:
+      regex: 'debug\s*=\s*True'
+      replacement: 'debug=False'

@@ -1,0 +1,21 @@
+# A container running as root turns any code-execution bug into root inside the container,
+# one kernel bug away from the node. Require runAsNonRoot at pod or container level.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-run-as-non-root
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        (has(object.spec.securityContext) && has(object.spec.securityContext.runAsNonRoot) &&
+          object.spec.securityContext.runAsNonRoot == true) ||
+        object.spec.containers.all(c, has(c.securityContext) &&
+          has(c.securityContext.runAsNonRoot) && c.securityContext.runAsNonRoot == true)
+      message: "set securityContext.runAsNonRoot: true on the pod or on every container"

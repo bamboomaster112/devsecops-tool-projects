@@ -1,0 +1,5 @@
+# Another classic: pass the token as a build argument.
+# Build arguments are recorded in the image history for every RUN that sees them.
+FROM nginx:alpine
+ARG GITHUB_TOKEN
+RUN echo "pretend we used the token to fetch private assets" > /tmp/fetched

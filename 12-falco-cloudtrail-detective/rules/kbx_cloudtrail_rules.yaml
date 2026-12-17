@@ -1,0 +1,82 @@
+# Falco rules for AWS CloudTrail events (source: aws_cloudtrail).
+# Fields: ct.* come from the cloudtrail plugin; json.value[...] reads any part of the
+# raw CloudTrail record through the json plugin.
+
+- required_plugin_versions:
+    - name: cloudtrail
+      version: 0.17.0
+    - name: json
+      version: 0.7.0
+
+- list: kbx_office_ips
+  items: ["198.51.100.10", "198.51.100.11"]
+
+- macro: kbx_ok
+  condition: (not json.value[/errorCode] exists)
+
+- rule: KBX Root Console Login Without MFA
+  desc: Someone signed in to the console as the root user without MFA.
+  condition: >
+    ct.name = "ConsoleLogin" and ct.user.identitytype = "Root"
+    and json.value[/additionalEventData/MFAUsed] = "No"
+    and json.value[/responseElements/ConsoleLogin] = "Success"
+  output: >
+    Root console login without MFA (ip=%ct.srcip region=%ct.region time=%ct.time)
+  priority: CRITICAL
+  source: aws_cloudtrail
+  tags: [aws, identity, T1078]
+
+- rule: KBX Access Key Created
+  desc: A new long-lived access key was created. Attackers do this to keep access.
+  condition: ct.name = "CreateAccessKey" and kbx_ok
+  output: >
+    New access key for IAM user %json.value[/requestParameters/userName]
+    (by=%ct.user.identitytype ip=%ct.srcip time=%ct.time)
+  priority: WARNING
+  source: aws_cloudtrail
+  tags: [aws, persistence, T1098]
+
+- rule: KBX Secret Read From Outside The Office
+  desc: A Secrets Manager value was read from an IP address the company does not own.
+  condition: ct.name = "GetSecretValue" and not ct.srcip in (kbx_office_ips)
+  output: >
+    Secret %json.value[/requestParameters/secretId] read from %ct.srcip
+    (identity=%ct.user.identitytype time=%ct.time)
+  priority: ERROR
+  source: aws_cloudtrail
+  tags: [aws, credential-access, T1555]
+
+- rule: KBX S3 Bucket Made Public
+  desc: A bucket ACL was changed to a public canned ACL.
+  condition: >
+    ct.name = "PutBucketAcl" and kbx_ok
+    and json.value[/requestParameters/x-amz-acl] contains "public-"
+  output: >
+    Bucket %json.value[/requestParameters/bucketName] is now public
+    (acl=%json.value[/requestParameters/x-amz-acl] ip=%ct.srcip time=%ct.time)
+  priority: CRITICAL
+  source: aws_cloudtrail
+  tags: [aws, exfiltration, T1530]
+
+- rule: KBX Security Group Opened To The Internet
+  desc: An inbound rule allowing 0.0.0.0/0 was added to a security group.
+  condition: >
+    ct.name = "AuthorizeSecurityGroupIngress" and kbx_ok
+    and json.value[/requestParameters/ipPermissions/items/0/ipRanges/items/0/cidrIp] = "0.0.0.0/0"
+  output: >
+    %json.value[/requestParameters/groupId] now accepts port
+    %json.value[/requestParameters/ipPermissions/items/0/fromPort] from anywhere
+    (ip=%ct.srcip time=%ct.time)
+  priority: ERROR
+  source: aws_cloudtrail
+  tags: [aws, defense-evasion, T1562.007]
+
+- rule: KBX CloudTrail Logging Stopped
+  desc: Someone switched off the audit trail, usually to hide what comes next.
+  condition: ct.name in ("StopLogging", "DeleteTrail") and kbx_ok
+  output: >
+    Audit trail %json.value[/requestParameters/name] stopped by %ct.user.identitytype
+    (ip=%ct.srcip time=%ct.time)
+  priority: CRITICAL
+  source: aws_cloudtrail
+  tags: [aws, defense-evasion, T1562.008]

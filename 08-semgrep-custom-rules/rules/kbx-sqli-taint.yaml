@@ -1,0 +1,21 @@
+rules:
+  - id: kbx-sqli-taint
+    mode: taint
+    message: >-
+      Request data reaches the SQL text of $CUR.execute(). Use a parameterised query:
+      cur.execute("... WHERE name = ?", (value,)).
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      owasp: "A03:2021 Injection"
+    pattern-sources:
+      - pattern-either:
+          - pattern: flask.request.$ATTR.get(...)
+          - pattern: flask.request.$ATTR[...]
+    pattern-sanitizers:
+      - pattern: int(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: $CUR.execute($QUERY, ...)
+          - focus-metavariable: $QUERY

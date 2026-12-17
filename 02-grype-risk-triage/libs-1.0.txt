@@ -1,0 +1,6 @@
+# groupId:artifactId:version   why it is here
+org.apache.logging.log4j:log4j-core:2.14.1     # Log4Shell, CVE-2021-44228 (Dec 2021)
+org.springframework:spring-beans:5.3.17        # Spring4Shell, CVE-2022-22965 (Mar 2022)
+org.apache.struts:struts2-core:2.5.10          # the Equifax bug, CVE-2017-5638 (Mar 2017)
+org.apache.commons:commons-text:1.9            # Text4Shell, CVE-2022-42889 (Oct 2022)
+com.fasterxml.jackson.core:jackson-databind:2.9.8   # a long list of deserialization CVEs

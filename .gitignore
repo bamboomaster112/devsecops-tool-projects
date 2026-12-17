@@ -1,0 +1,9 @@
+# Everything the projects generate goes to out/ folders; never commit scan output,
+# keys, fake secrets or downloaded plugins.
+out/
+.kbx/
+*.key
+*.pem
+__pycache__/
+*.pyc
+.venv/

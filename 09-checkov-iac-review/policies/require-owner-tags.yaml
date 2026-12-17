@@ -1,0 +1,18 @@
+# Custom Checkov policy: every bucket, database and security group must say who owns it
+# and how sensitive its data is. When the next CVE or misconfiguration lands, someone has
+# to be paged, and someone has to decide how urgent it is.
+metadata:
+  id: "CKV2_KBX_1"
+  name: "Ensure buckets, databases and security groups have owner and data_classification tags"
+  category: "GENERAL_SECURITY"
+  guideline: "Add tags = { owner = \"team\", data_classification = \"public|internal|confidential\" }"
+definition:
+  and:
+    - cond_type: attribute
+      resource_types: [aws_s3_bucket, aws_db_instance, aws_security_group]
+      attribute: tags.owner
+      operator: exists
+    - cond_type: attribute
+      resource_types: [aws_s3_bucket, aws_db_instance, aws_security_group]
+      attribute: tags.data_classification
+      operator: exists

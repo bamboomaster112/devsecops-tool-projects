@@ -1,0 +1,6 @@
+# The classic mistake: copy a credentials file in, use it, delete it.
+# The final filesystem no longer has the file, but the COPY layer still does,
+# and every layer ships to everyone who pulls the image.
+FROM nginx:alpine
+COPY deploy.env /tmp/deploy.env
+RUN . /tmp/deploy.env && echo "pretend we used \$GITHUB_TOKEN to fetch private assets" && rm /tmp/deploy.env

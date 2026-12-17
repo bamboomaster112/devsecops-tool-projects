@@ -1,0 +1,65 @@
+# Unit tests for the policies: every policy against every pod, with the expected verdict.
+# Run with: kyverno test .
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: kbx-pod-policies
+policies:
+  - policies/require-run-as-non-root.yaml
+  - policies/disallow-privileged.yaml
+  - policies/disallow-host-path.yaml
+  - policies/restrict-image-registries.yaml
+  - policies/add-safe-defaults.yaml
+resources:
+  - resources/good-pod.yaml
+  - resources/root-pod.yaml
+  - resources/privileged-pod.yaml
+  - resources/hostpath-pod.yaml
+  - resources/dockerhub-pod.yaml
+results:
+  - policy: require-run-as-non-root
+    isValidatingPolicy: true
+    kind: Pod
+    resources: [good-pod, privileged-pod, hostpath-pod, dockerhub-pod]
+    result: pass
+  - policy: require-run-as-non-root
+    isValidatingPolicy: true
+    kind: Pod
+    resources: [root-pod]
+    result: fail
+  - policy: disallow-privileged
+    isValidatingPolicy: true
+    kind: Pod
+    resources: [good-pod, root-pod, hostpath-pod, dockerhub-pod]
+    result: pass
+  - policy: disallow-privileged
+    isValidatingPolicy: true
+    kind: Pod
+    resources: [privileged-pod]
+    result: fail
+  - policy: disallow-host-path
+    isValidatingPolicy: true
+    kind: Pod
+    resources: [good-pod, root-pod, privileged-pod, dockerhub-pod]
+    result: pass
+  - policy: disallow-host-path
+    isValidatingPolicy: true
+    kind: Pod
+    resources: [hostpath-pod]
+    result: fail
+  - policy: restrict-image-registries
+    isValidatingPolicy: true
+    kind: Pod
+    resources: [good-pod, root-pod, privileged-pod, hostpath-pod]
+    result: pass
+  - policy: restrict-image-registries
+    isValidatingPolicy: true
+    kind: Pod
+    resources: [dockerhub-pod]
+    result: fail
+  - policy: add-safe-defaults
+    isMutatingPolicy: true
+    kind: Pod
+    resources: [good-pod]
+    patchedResources: patched/good-pod.yaml
+    result: pass

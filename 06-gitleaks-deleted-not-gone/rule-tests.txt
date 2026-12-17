@@ -1,0 +1,7 @@
+# Test cases for the custom rule: "<expect> <text>". TOKEN is replaced at run time with a
+# random value, so this file never contains a real-looking secret.
+detect   KBX_API_TOKEN=kbx_live_TOKEN
+detect   curl -H "Authorization: Bearer kbx_live_TOKEN" https://api.example.com/v1/me
+ignore   KBX_API_TOKEN=kbx_live_00000000000000000000000000000000
+ignore   KBX_API_TOKEN=kbx_live_1234
+ignore   KBX_API_TOKEN=kbx_test_TOKEN

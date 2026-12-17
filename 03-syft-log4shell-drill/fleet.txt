@@ -1,0 +1,11 @@
+# The "fleet": images an imaginary company runs. Lines starting with "build" are created by
+# run.sh from a base image plus decoy jars (Maven metadata only, no code).
+# kind   image                 base / jars
+pull     nginx:1.21
+pull     nginx:alpine
+pull     python:3.8-slim
+pull     python:3.13-slim
+build    kbx/orders:2.3        nginx:alpine      fat=/srv/orders/orders-service.jar  org.apache.logging.log4j:log4j-core:2.14.1 org.springframework:spring-core:5.3.17
+build    kbx/reports:1.0       python:3.13-slim  dir=/opt/reports/lib            org.apache.logging.log4j:log4j-core:2.17.1
+build    kbx/payments:4.1      python:3.13-slim  dir=/opt/payments/vendor        log4j:log4j:1.2.17
+build    kbx/search:7.0        nginx:alpine      dir=/opt/search/lib             org.apache.logging.log4j:log4j-api:2.14.1

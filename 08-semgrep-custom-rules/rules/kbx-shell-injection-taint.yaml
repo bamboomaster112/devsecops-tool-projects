@@ -1,0 +1,16 @@
+rules:
+  - id: kbx-shell-injection-taint
+    mode: taint
+    message: >-
+      Request data reaches a shell command. Pass a list of arguments without shell=True,
+      for example subprocess.run(["ping", "-c", "1", host]).
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-78: OS Command Injection"
+    pattern-sources:
+      - pattern: flask.request.$ATTR.get(...)
+    pattern-sinks:
+      - patterns:
+          - pattern: subprocess.$FUNC($CMD, ..., shell=True, ...)
+          - focus-metavariable: $CMD

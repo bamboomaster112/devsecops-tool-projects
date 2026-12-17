@@ -1,0 +1,8 @@
+# Team policy for Dockerfiles, read by: hadolint --config hadolint.yaml <Dockerfile>
+failure-threshold: warning      # info and style findings are reported but do not fail
+trustedRegistries:              # DL3026: FROM must come from one of these
+  - docker.io
+  - cgr.dev
+label-schema:                   # DL3049: these labels are required, with these formats
+  owner: text
+  org.opencontainers.image.source: url

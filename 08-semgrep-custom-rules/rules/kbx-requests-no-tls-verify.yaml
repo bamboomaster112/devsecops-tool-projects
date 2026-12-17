@@ -1,0 +1,13 @@
+rules:
+  - id: kbx-requests-no-tls-verify
+    message: >-
+      TLS certificate checks are switched off, so anyone on the network path can read and
+      change this traffic. Remove verify=False (or point verify= at a CA bundle).
+    severity: WARNING
+    languages: [python]
+    metadata:
+      cwe: "CWE-295: Improper Certificate Validation"
+    pattern: requests.$METHOD(..., verify=False, ...)
+    fix-regex:
+      regex: 'verify\s*=\s*False'
+      replacement: 'verify=True'

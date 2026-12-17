@@ -1,0 +1,7 @@
+# Pinned on purpose to versions from 2020-2021 so the scan has something to find.
+flask==2.0.1
+werkzeug==2.0.1
+jinja2==2.11.2
+pyyaml==5.3.1
+requests==2.25.1
+urllib3==1.26.4

@@ -1,0 +1,17 @@
+# What add-safe-defaults must turn resources/good-pod.yaml into.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod
+  namespace: shop
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: registry.kbx.local/notes:1.4.2
+      securityContext:
+        allowPrivilegeEscalation: false

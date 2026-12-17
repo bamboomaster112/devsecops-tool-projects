@@ -1,0 +1,10 @@
+rules:
+  - id: kbx-jwt-no-signature-check
+    message: >-
+      This JWT is decoded without checking its signature, so anyone can forge one with any
+      "sub" or "role" they like. Remove verify_signature=False.
+    severity: ERROR
+    languages: [python]
+    metadata:
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+    pattern: 'jwt.decode(..., options={..., "verify_signature": False, ...}, ...)'

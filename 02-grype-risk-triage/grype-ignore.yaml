@@ -1,0 +1,6 @@
+# Grype config used in the last step of run.sh.
+# "wont-fix" means the distribution has decided not to ship a fix (often because the
+# code path is not reachable in that package). Blocking a build on those only teaches
+# people to ignore the scanner, so we hide them from the gate and track them elsewhere.
+ignore:
+  - fix-state: wont-fix

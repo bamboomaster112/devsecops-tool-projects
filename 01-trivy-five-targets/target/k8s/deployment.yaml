@@ -1,0 +1,25 @@
+# Deliberately risky: privileged, host filesystem mounted, no limits, mutable tag.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notes
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: notes}
+  template:
+    metadata:
+      labels: {app: notes}
+    spec:
+      hostNetwork: true
+      containers:
+        - name: notes
+          image: kbx/notes:latest
+          ports: [{containerPort: 5000}]
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - {name: host-root, mountPath: /host}
+      volumes:
+        - name: host-root
+          hostPath: {path: /}

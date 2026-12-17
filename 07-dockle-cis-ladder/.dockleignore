@@ -1,0 +1,4 @@
+# CIS-DI-0005 asks for Docker Content Trust (Notary v1). Docker began retiring DCT in
+# July 2025 and recommends other signing tools (see project 04 for Cosign), so this
+# check is accepted on purpose. Every ignore in this file needs a reason like this one.
+CIS-DI-0005

@@ -1,0 +1,18 @@
+# The same bot after review.
+name: PR greeter
+on:
+  pull_request:                 # fork PRs run without the base repo's secrets
+    types: [opened, synchronize]
+permissions:
+  contents: read                # least privilege; add only what a step needs
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4.2.2, pinned by SHA
+        with:
+          persist-credentials: false
+      - name: Say thanks
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}   # data goes in through env, not the script
+        run: echo "Thanks for '$PR_TITLE'"
