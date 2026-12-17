@@ -29,6 +29,7 @@ for p in "$HERE"/proofs/p*.py; do
   out="$("$PY" "$p" 2>&1)"
   echo "$out"
   check "$name: risk demonstrated" grep -q '\[proof\]\|INJECTED-COMMAND-RAN' <<<"$out"
+  if [[ $name == p4_* ]]; then page; fi   # guided mode: split the seven proofs over two screens
 done
 
 step "3. The fixed module"

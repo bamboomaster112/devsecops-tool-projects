@@ -37,7 +37,10 @@ note "The jars are decoys: Maven metadata only, no code. Scanners identify libra
 step "Scan the legacy image (the first scan loads a ~1 GB database, give it a minute)"
 grype kbx/billing:1.0 -q -o json --file "$OUT/billing-1.0.json"
 export GRYPE_DB_AUTO_UPDATE=false   # the database is fresh now; skip the update check on later scans
-$TRIAGE report "$OUT/billing-1.0.json"
+$TRIAGE report "$OUT/billing-1.0.json" > "$OUT/report-1.0.txt"
+sed "/Top 10 by Grype/,\$d" "$OUT/report-1.0.txt"   # severity view first
+page                                                 # (guided mode: the list is long)
+sed -n "/Top 10 by Grype/,\$p" "$OUT/report-1.0.txt"  # then the risk view
 expect_ge "findings in the legacy image" "$($TRIAGE stat "$OUT/billing-1.0.json" matches)" 100
 expect_ge "findings on the CISA KEV list" "$($TRIAGE stat "$OUT/billing-1.0.json" kev)" 3
 check "Log4Shell (CVE-2021-44228) is found in the decoy jar" $TRIAGE has "$OUT/billing-1.0.json" CVE-2021-44228

@@ -41,6 +41,7 @@ Then open a project's README and follow it, or run it directly:
 ./03-syft-log4shell-drill/run.sh
 ./run-all.sh                       # all twelve, with a summary table
 ./run-all.sh 06 09 12              # only some of them
+KBX_PAUSE=1 ./05-hadolint-hall-of-shame/run.sh   # guided mode: one step per screen, Enter to go on
 ```
 
 ## Measured run

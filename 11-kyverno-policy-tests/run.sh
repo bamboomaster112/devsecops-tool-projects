@@ -16,7 +16,8 @@ fact "(announced 24 March at KubeCon Europe), joining Kubernetes, Prometheus and
 
 step "1. Run the test matrix: 4 policies x 5 pods, plus the mutation"
 kyverno test "$HERE" --detailed-results > "$OUT/test.txt" 2>&1; rc=$?
-grep -E '^\s*│|^\s*\|' "$OUT/test.txt" | head -30 | cut -c1-120 | sed 's/^/  /'
+grep -E '^\s*│|^\s*\|' "$OUT/test.txt" | head -30 | cut -c1-120 | sed 's/^/  /' > "$OUT/table.txt"
+head -15 "$OUT/table.txt"; page; tail -n +16 "$OUT/table.txt"   # page: guided mode only
 grep -iE 'test summary' "$OUT/test.txt" | sed 's/^/    /'
 expect_eq "kyverno test exit code" "$rc" "0"
 check "no failed test cases" grep -qiE 'tests passed and 0 tests failed' "$OUT/test.txt"

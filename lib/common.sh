@@ -19,7 +19,16 @@ fi
 banner() {  # banner "<project title>" "<one-line idea>"
   printf '\n%s%s%s\n%s%s%s\n' "$C_CYAN" "$1" "$C_OFF" "$C_DIM" "$2" "$C_OFF"
 }
-step() { printf '\n%s==> %s%s\n' "$C_CYAN" "$*" "$C_OFF"; }
+# Guided mode: KBX_PAUSE=1 ./NN-project/run.sh waits for Enter before each step and starts
+# the step on a clean screen, so you can read (or screenshot) one step at a time.
+guided() { [[ -n "${KBX_PAUSE:-}" && -t 0 && -t 1 ]]; }
+page() {  # guided mode only: wait for Enter, then clear the screen
+  if guided; then
+    read -r -p "${C_DIM}-- press Enter to continue --${C_OFF}" _
+    clear
+  fi
+}
+step() { page; printf '\n%s==> %s%s\n' "$C_CYAN" "$*" "$C_OFF"; }
 note() { printf '    %s\n' "$*"; }
 fact() { printf '    %sFACT%s %s\n' "$C_YELLOW" "$C_OFF" "$*"; }
 pass() { KBX_PASS=$((KBX_PASS + 1)); printf '  %sPASS%s %s\n' "$C_GREEN" "$C_OFF" "$*"; }
