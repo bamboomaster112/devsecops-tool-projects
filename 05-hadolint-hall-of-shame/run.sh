@@ -36,6 +36,7 @@ for f in "$HERE"/shame/*.Dockerfile; do
     fail "$name: expected $expect, got ${found:-nothing} (missing $missing)"
   fi
   printf '         %s%s%s\n' "$C_DIM" "$why" "$C_OFF"
+  if [[ $name == 06-* ]]; then page; fi   # guided mode: split the eleven exhibits over two screens
 done
 expect_eq "rules caught across the hall of shame" "$caught/$total" "$total/$total"
 
