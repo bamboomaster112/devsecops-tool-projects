@@ -21,15 +21,19 @@
   (CIS-DI-0005) is therefore accepted on purpose here, in `.dockleignore`, with the reason
   written next to it.
 
-## The ladder
+## The ladder (measured on the KodeBox, 17 Dec 2026)
 
-| Rung | Fixes | Typical findings left |
-|---|---|---|
-| 0-worst | (nothing) | password in ENV, `id_rsa` file, ADD, `apt-get update` alone, sudo, empty password, root user |
-| 1-no-secrets | no credentials in ENV or files | ADD, sudo, apt cache, empty password, root |
-| 2-clean-build | COPY, no sudo, no apt, locked password | root user, no HEALTHCHECK, setuid files |
-| 3-least-privilege | `USER app`, `HEALTHCHECK` | setuid/setgid files |
-| 4-no-setuid | strip setuid and setgid bits | none |
+| Rung | What it fixes | FATAL | WARN | INFO | Still flagged |
+|---|---|---|---|---|---|
+| 0-worst | (nothing) | 5 | 1 | 2 | password in ENV + `id_rsa` (CIS-DI-0010), `apt-get update` alone (CIS-DI-0007), sudo (DKL-DI-0001), apt cache (DKL-DI-0005), empty password (DKL-LI-0001), root user, no HEALTHCHECK, setuid files |
+| 1-no-secrets | no credentials in ENV or files | 4 | 1 | 2 | the same minus CIS-DI-0010 |
+| 2-clean-build | COPY, no sudo, no apt, locked password | 0 | 1 | 2 | root user (CIS-DI-0001), no HEALTHCHECK (CIS-DI-0006), setuid files (CIS-DI-0008) |
+| 3-least-privilege | `USER app`, `HEALTHCHECK` | 0 | 0 | 1 | setuid/setgid files |
+| 4-no-setuid | strip setuid and setgid bits | 0 | 0 | 0 | nothing |
+
+Rung 3 still carries eleven setuid or setgid programs from the base image: `su`, `mount`,
+`umount`, `passwd`, `chsh`, `chfn`, `newgrp`, `gpasswd`, `chage`, `expiry` and `unix_chkpwd`.
+Rung 4 has none.
 
 `run.sh` prints a scoreboard (FATAL, WARN, INFO, PASS per rung), lists rung 0's problems in
 Dockle's own words, shows the setuid files in rung 3 and their absence in rung 4, and uses
