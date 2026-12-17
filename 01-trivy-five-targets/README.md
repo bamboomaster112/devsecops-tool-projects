@@ -33,9 +33,9 @@ host's `/`, and (generated at run time) a config file with a GitHub token in it.
 | 4 Image | `trivy image --scanners vuln,license` | OS + Python CVEs, package licenses |
 | 5 SBOM | `trivy image -f cyclonedx` then `trivy sbom` | the same CVEs, without the image |
 
-Finally `run.sh` writes an **OpenVEX** statement: CVE-2020-14343 (PyYAML `full_load` code
-execution) is `not_affected` because the app only calls `yaml.safe_load`. Trivy rescans and
-reports exactly one fewer finding, with the statement attached.
+Finally `run.sh` writes an **OpenVEX** statement: CVE-2024-22195 (an XSS in Jinja2's
+`xmlattr` filter) is `not_affected` because this API returns JSON and renders no templates.
+Trivy rescans and reports exactly one fewer finding, with the statement attached.
 
 ## How this makes you safer
 
@@ -54,8 +54,9 @@ ls 01-trivy-five-targets/out/        # every JSON report, the SBOM and the VEX f
 
 ## Try this next
 
-1. Change the app to call `yaml.full_load` and ask yourself whether the VEX statement is
-   still true. (It is not: VEX statements must be reviewed when code changes.)
+1. Add an HTML page rendered with a Jinja2 template that uses `xmlattr`, and ask yourself
+   whether the VEX statement is still true. (It is not: VEX statements must be reviewed when
+   code changes.)
 2. Fix the Dockerfile (non-root user, `HEALTHCHECK`, newer base) and rerun step 3.
 3. Run `trivy k8s --report summary` against a kind cluster to scan a live cluster.
 

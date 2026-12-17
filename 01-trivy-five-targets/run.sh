@@ -9,7 +9,7 @@ need trivy docker jq python3
 OUT="$(out_dir "$HERE")"
 IMAGE="kbx/notes:1.0"
 SUM="python3 $HERE/summarize.py"
-VEX_CVE="CVE-2020-14343"   # PyYAML full_load/unsafe_load code execution; the app only uses safe_load
+VEX_CVE="CVE-2024-22195"   # Jinja2 xmlattr filter XSS; this API returns JSON and renders no templates
 start=$(date +%s)
 
 banner "Project 01 - Trivy: one scanner, five targets" \
@@ -79,9 +79,9 @@ expect_eq "unique CVEs from the SBOM scan match the image scan" \
 note "An SBOM is a few hundred KB and needs no registry access, so you can rescan old releases daily."
 
 step "VEX: record why $VEX_CVE does not affect this app, and let Trivy honour it"
-purl="$($SUM purl "$OUT/1-deps.json" pyyaml "$VEX_CVE" || true)"
+purl="$($SUM purl "$OUT/1-deps.json" jinja2 "$VEX_CVE" || true)"
 if [[ -z "$purl" ]]; then
-  fail "$VEX_CVE not found for PyYAML in the dependency scan"
+  fail "$VEX_CVE not found for Jinja2 in the dependency scan"
 else
   cat > "$OUT/notes.openvex.json" <<EOF
 {
@@ -96,7 +96,7 @@ else
       "products": [{"@id": "$purl"}],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The app parses YAML only with yaml.safe_load; the vulnerable full_load and unsafe_load paths are never called."
+      "impact_statement": "The notes API returns JSON only and renders no Jinja2 templates, so the xmlattr filter is never called."
     }
   ]
 }

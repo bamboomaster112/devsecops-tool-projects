@@ -7,8 +7,8 @@ app = Flask(__name__)
 
 @app.post("/notes/import")
 def import_notes():
-    # Only safe_load is used, which is why the VEX statement in run.sh can say that
-    # PyYAML's full_load/unsafe_load code path is never executed.
+    # The API answers with JSON only; it never renders a Jinja2 template. That is why
+    # the VEX statement in run.sh can say Jinja2's xmlattr bug is not reachable here.
     notes = yaml.safe_load(request.data or b"[]")
     return jsonify(count=len(notes or []))
 
