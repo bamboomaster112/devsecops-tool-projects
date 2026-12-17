@@ -14,7 +14,10 @@ def packages(path: str) -> dict[tuple[str, str], str]:
         doc = json.load(fh)
     out: dict[tuple[str, str], str] = {}
     for art in doc.get("artifacts", []):
-        out[(art.get("type", "?"), art.get("name", "?"))] = art.get("version", "?")
+        version = art.get("version") or "?"
+        if version == "UNKNOWN":  # e.g. launcher .exe files inside pip; not packages anyone patches
+            continue
+        out[(art.get("type", "?"), art.get("name", "?"))] = version
     return out
 
 

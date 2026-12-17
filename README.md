@@ -12,7 +12,7 @@ which strings the same tools into one pipeline. Here each tool gets the stage to
 |---|---|---|---|---|
 | 01 | [One scanner, five targets](01-trivy-five-targets/README.md) | Trivy | Scan dependencies, secrets, IaC, an image and its SBOM; record "not affected" in VEX | One tool, one report format, and a written reason for every CVE you accept |
 | 02 | [Fix what attackers actually use](02-grype-risk-triage/README.md) | Grype | Rank 700+ findings by EPSS and CISA KEV instead of severity alone | Your first fixes are the bugs being exploited today, like Log4Shell and the Equifax bug |
-| 03 | [The Log4Shell drill](03-syft-log4shell-drill/README.md) | Syft | Answer "are we affected?" from SBOMs in milliseconds | Finds the library hidden inside a fat jar that a file search misses |
+| 03 | [The Log4Shell drill](03-syft-log4shell-drill/README.md) | Syft | Answer "are we affected?" from SBOMs in about a second | Finds the library hidden inside a fat jar that a file search misses |
 | 04 | [Never run an unsigned installer](04-cosign-signed-releases/README.md) | Cosign | Sign a release manifest; four attacks on the download server fail | Stops Codecov-style tampering, forged signatures and rollbacks |
 | 05 | [Dockerfile hall of shame](05-hadolint-hall-of-shame/README.md) | Hadolint | Eleven classic Dockerfile mistakes, each caught by its rule | Mistakes are fixed in review, before an image exists |
 | 06 | [Deleted is not gone](06-gitleaks-deleted-not-gone/README.md) | Gitleaks | Find a "deleted" token in an image layer and a build arg in the history | Shows exactly how Codecov's key leaked, and the BuildKit fix |

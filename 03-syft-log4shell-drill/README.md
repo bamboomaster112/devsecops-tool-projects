@@ -30,12 +30,22 @@ A small "fleet" of images (`fleet.txt`):
 1. **The file search** (`find / -name '*log4j*'` in each image) flags reports, payments and
    search, and **misses orders**, the only one that is really affected.
 2. **The SBOM way**: Syft writes one SBOM per image (once, at build time). `whohas.py` then
-   matches the exact package name and version range across all SBOMs in milliseconds and
+   matches the exact package name and version range across all SBOMs in about a second and
    points at the nested path `orders-service.jar:log4j-core-2.14.1.jar`.
 3. Grype rescans the orders SBOM, without the image, and flags CVE-2021-44228 as known
    exploited.
 4. `sbom_diff.py` shows what changed between python:3.8-slim and python:3.13-slim.
 5. `syft convert` turns the same SBOM into SPDX and CycloneDX for whoever asks.
+
+## What you will see (measured on the KodeBox, 17 December 2026)
+
+- The file search flags 3 images (all wrong) and misses `kbx/orders:2.3`.
+- Syft writes 8 SBOMs (772 packages in total) in about 160 seconds, once.
+- `whohas.py` answers in about one second and points at
+  `/srv/orders/orders-service.jar:BOOT-INF/lib/log4j-core-2.14.1.jar`.
+- Grype, given only the orders SBOM, reports CVE-2021-44228 as known exploited.
+- python:3.8-slim to python:3.13-slim: 76 packages change version (Python 3.8.20 to 3.13,
+  OpenSSL 3.0 to 3.5, glibc 2.36 to 2.41), and dozens are added or removed.
 
 ## How this makes you safer
 

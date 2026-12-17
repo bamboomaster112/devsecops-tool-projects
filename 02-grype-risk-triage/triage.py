@@ -100,9 +100,9 @@ def gate(matches: list[dict]) -> int:
     blockers = [m for m in matches if kev(m) and fixable(m)]
     watch = [m for m in matches if not kev(m) and epss(m) >= 0.5]
     for m in blockers:
-        print("    BLOCK" + row(m)[4:])
+        print("    BLOCK " + row(m)[4:])
     for m in watch[:5]:
-        print("    WATCH" + row(m)[4:])
+        print("    WATCH " + row(m)[4:])
     print(f"    gate: {len(blockers)} blocking (KEV with a fix), {len(watch)} to watch (EPSS >= 50%)")
     return 1 if blockers else 0
 

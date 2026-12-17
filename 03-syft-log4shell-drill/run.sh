@@ -90,11 +90,11 @@ expect_ge "packages added, removed or upgraded between the two bases" "$((added 
 
 step "7. One SBOM, every format: convert Syft JSON to SPDX and CycloneDX"
 syft convert "$SBOMS/kbx_orders_2.3.syft.json" \
-  -o spdx-json="$OUT/orders.spdx.json" -o cyclonedx-json="$OUT/orders.cdx.json"
+  -o spdx-json="$OUT/orders.spdx.json" -o cyclonedx-json="$OUT/orders.cdx.json" 2>/dev/null
 n_syft=$(jq '.artifacts | length' "$SBOMS/kbx_orders_2.3.syft.json")
 n_spdx=$(jq '[.packages[] | select(.SPDXID | test("DocumentRoot") | not)] | length' "$OUT/orders.spdx.json")
-n_cdx=$(jq '.components | length' "$OUT/orders.cdx.json")
-note "packages: syft-json $n_syft, spdx-json $n_spdx, cyclonedx-json $n_cdx"
+n_cdx=$(jq '[.components[] | select(.type != "file")] | length' "$OUT/orders.cdx.json")
+note "packages: syft-json $n_syft, spdx-json $n_spdx, cyclonedx-json $n_cdx (plus file entries)"
 check "SPDX and CycloneDX carry the same packages as the Syft SBOM" \
   test "$n_spdx" -ge "$n_syft" -a "$n_cdx" -ge "$n_syft"
 

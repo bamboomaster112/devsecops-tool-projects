@@ -37,6 +37,17 @@ Finally `run.sh` writes an **OpenVEX** statement: CVE-2024-22195 (an XSS in Jinj
 `xmlattr` filter) is `not_affected` because this API returns JSON and renders no templates.
 Trivy rescans and reports exactly one fewer finding, with the statement attached.
 
+## What you will see (measured on the KodeBox, 17 December 2026)
+
+| Target | Result |
+|---|---|
+| 1 dependencies | 32 vulnerabilities in six pinned packages |
+| 2 secrets | 1 GitHub token, reported as `GITHUB_TOKEN=****...` |
+| 3 IaC | 24 failed checks: 2 in the Dockerfile (root user, no HEALTHCHECK), 22 in the Deployment |
+| 4 image | 722 vulnerabilities and 677 package licenses (354 in the "restricted" category, mostly GPL) |
+| 5 SBOM | 122 components in a 240 KB CycloneDX file; rescanning it finds the same 414 unique CVEs |
+| VEX | 32 findings drop to 31; CVE-2024-22195 is listed as suppressed with its justification |
+
 ## How this makes you safer
 
 - **One tool, five blind spots covered.** Most teams scan images and forget IaC and secrets.

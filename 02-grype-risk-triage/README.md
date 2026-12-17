@@ -33,6 +33,24 @@ teams do) and sorted by Grype's **risk** (severity + EPSS + KEV), and counts how
 known-exploited bugs each list contains. The gate in `triage.py gate` blocks only what is
 **on KEV and fixable**, and prints the exact upgrades that unblock it.
 
+## What you will see (measured on the KodeBox, 17 December 2026)
+
+| | kbx/billing:1.0 | kbx/billing:1.1 |
+|---|---|---|
+| Findings | 834 (52 Critical, 294 High) | 314 |
+| On CISA KEV | 6 | 0 |
+| EPSS of 10% or more | 35 | 0 |
+| Gate (KEV and fixable) | **blocked**: 6 upgrades listed | passes |
+
+- **Top 10 by severity:** 1 of the 10 is known to be exploited. Seven of them are Jackson
+  deserialization CVEs with EPSS scores between 4 and 11 percent.
+- **Top 10 by Grype's risk score:** 6 of the 10 are known to be exploited: Log4Shell
+  (CVE-2021-44228 and CVE-2021-45046), the Equifax Struts bug (CVE-2017-5638), Spring4Shell
+  (CVE-2022-22965) and two more Struts bugs. Three carry CISA's "known ransomware use" flag.
+- The `wont-fix` ignore rule hides 125 findings that the distribution has decided not to patch.
+
+Numbers move as the vulnerability database changes; the shape of the result does not.
+
 ## How this makes you safer
 
 - Your first hours go to the bugs attackers are using **right now**.
