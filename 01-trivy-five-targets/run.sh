@@ -106,9 +106,11 @@ EOF
     --format json -o "$OUT/1-deps-vex.json" "$OUT/target"
   after="$($SUM count "$OUT/1-deps-vex.json" vulns)"
   expect_eq "findings after applying the VEX statement" "$after" "$((deps_vulns - 1))"
+  jq -r '.Results[]?.ExperimentalModifiedFindings[]? | "    suppressed: \(.Finding.VulnerabilityID) \(.Status) (\(.Statement)) from \(.Source | split("/") | last)"' "$OUT/1-deps-vex.json"
   check "$VEX_CVE is reported as suppressed, with the reason attached" \
-    bash -c "jq -e '[.. | objects | select(.VulnerabilityID? == \"$VEX_CVE\" and (.Status? // \"\" | test(\"not_affected\")))] | length > 0' '$OUT/1-deps-vex.json' >/dev/null \
-      || jqt '[.Results[]?.ModifiedFindings[]? | select(.Finding.VulnerabilityID == \"$VEX_CVE\")] | length > 0' '$OUT/1-deps-vex.json' >/dev/null"
+    jqt --arg id "$VEX_CVE" '[.Results[]?.ExperimentalModifiedFindings[]?
+      | select(.Finding.VulnerabilityID == $id and .Status == "not_affected" and .Statement != null)] | length == 1' \
+    "$OUT/1-deps-vex.json"
 fi
 
 step "Scoreboard"
