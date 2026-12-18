@@ -245,11 +245,11 @@ run end to end yet; their READMEs say what was tested.
 |---|---|---|
 | 64 | [OPA Gatekeeper: Policy in Rego](64-gatekeeper-rego/README.md) | Constraints for trusted registries and required labels; audit mode lists pods that already break them |
 | 65 | [Built-in Guardrails: Pod Security Admission and CEL Policies](65-psa-and-cel-policies/README.md) | The restricted profile enforced on a namespace, and a CEL policy with no add-on installed |
-| 66 | [Only signed images run](66-signed-images-only) | An unsigned image is rejected at admission; the signed one starts |
+| 66 | [Only Signed Images Run: Cosign and Sigstore policy-controller](66-signed-images-only/README.md) | An unsigned image is rejected at admission; the signed one starts |
 | 67 | [Secrets in Git, Safely](67-secrets-in-git/README.md) | Encrypted Secrets committed to Git that only the cluster or the key holder can open |
 | 68 | [OpenBao and External Secrets Operator](68-openbao-external-secrets/README.md) | A Secret synced from OpenBao, rotated there, and updated in the cluster without a redeploy |
-| 69 | [Linkerd: mutual TLS without code changes](69-linkerd-mtls) | Plain-text traffic between two services, then mTLS after injection, shown by Linkerd’s own tools |
-| 70 | [Falco on Kubernetes audit logs](70-falco-k8s-audit) | An exec into a pod and a Secret read raise alerts; Falco reads the audit log file, as in Series 1 lab 12 |
+| 69 | [Linkerd: Mutual TLS Without Code Changes](69-linkerd-mtls/README.md) | Plain-text traffic between two services, then mTLS after injection, shown by Linkerd’s own tools |
+| 70 | [Falco on Kubernetes Audit Logs: From Noise to Signal](70-falco-k8s-audit/README.md) | An exec into a pod and a Secret read raise alerts; Falco reads the audit log file, as in Series 1 lab 12 |
 
 **Software supply chain**
 
@@ -274,11 +274,11 @@ run end to end yet; their READMEs say what was tested.
 | # | Project | What you see |
 |---|---|---|
 | 79 | [pytm: A Threat Model as Python Code](79-pytm-threat-model/README.md) | A data-flow diagram and a threat list generated from a short Python file |
-| 80 | [Threagile: risk rules over a YAML model](80-threagile-yaml-risks) | A YAML model of the app produces risks, a report and diagrams; fixing the model closes risks |
+| 80 | [Threagile: Risk Rules Over a YAML Model](80-threagile-yaml-risks/README.md) | A YAML model of the app produces risks, a report and diagrams; fixing the model closes risks |
 
 **Capstones**
 
 | # | Project | What you see |
 |---|---|---|
 | 81 | [An Enterprise Pipeline on Gitea Actions](81-enterprise-pipeline-gitea/README.md) | SCA, SAST, secrets, IaC, image and DAST gates in one pipeline, with results sent to DefectDojo or the lab 66 backlog |
-| 82 | [Secure delivery to Kubernetes](82-secure-delivery-k8s) | A signed, scanned image is admitted, a tampered one is rejected, and a shell in the running pod raises an alert |
+| 82 | [Secure Delivery to Kubernetes: Scan, Sign, Attest, Admit, Watch](82-secure-delivery-k8s/README.md) | A signed, scanned image is admitted, a tampered one is rejected, and a shell in the running pod raises an alert |
