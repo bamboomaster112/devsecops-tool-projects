@@ -74,6 +74,10 @@ install_tgz trufflehog 3.100.2 \
 install_bin talisman 1.37.0 \
   https://github.com/thoughtworks/talisman/releases/download/v1.37.0/talisman_linux_amd64 \
   8e0ae8bb7b160bf10c4fa1448beb04a32a35e63505b3dddff74a092bccaaa7e4
+# Kingfisher publishes no separate checksum file: this is the SHA-256 of the v2.23.0 archive when it was pinned.
+install_tgz kingfisher 2.23.0 \
+  https://github.com/mongodb/kingfisher/releases/download/v2.23.0/kingfisher-linux-x64.tgz \
+  88cdd642b62d5a324b05bbdf0f66826c59a8eb2e6054bf5b6c3fa5da32652e0e
 
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then

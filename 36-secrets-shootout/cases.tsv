@@ -1,0 +1,22 @@
+# id	kind	file	short description (the README explains each case)
+c01	real	c01/.env	AWS key pair in a dotenv file
+c02	real	c02/deploy.sh	GitHub classic token in a script
+c03	real	c03/release.yml	GitHub fine-grained token in CI
+c04	real	c04/notify.py	Slack bot token
+c05	real	c05/billing.js	Stripe live secret key
+c06	real	c06/server.key	RSA private key (PEM)
+c07	real	c07/config.yaml	Database password, no known format
+c08	real	c08/maps.html	Google API key in a web page
+c09	real	c09/.npmrc	npm access token
+c10	real	c10/mailer.py	SendGrid API key
+c11	real	c11/secret.yaml	GitHub token, base64 in a k8s Secret
+c12	real	c12/docker-compose.yml	Password in a PostgreSQL URL
+c13	real	c13/client.py	GitHub token split into two strings
+d01	decoy	d01/README.md	AWS's documented example keys
+d02	decoy	d02/package-lock.json	npm sha512 integrity hashes
+d03	decoy	d03/settings.py	Placeholders and env references
+d04	decoy	d04/id_ed25519.pub	SSH public key
+d05	decoy	d05/build.json	Commit SHA and image digest
+d06	decoy	d06/users.csv	UUIDs
+d07	decoy	d07/test_client.py	Made-up ghp_ token in a unit test
+d08	decoy	d08/fonts.css	Base64 font in a CSS data: URI
