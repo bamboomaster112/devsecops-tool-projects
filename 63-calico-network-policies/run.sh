@@ -24,6 +24,11 @@ matrix() {  # one line: who reaches the database now
   printf '      api %-4s  web %-4s  sandbox/experiment %s\n' "$A" "$W" "$E"
 }
 settle() { sleep 5; }   # Calico programs the rules on the node within a second or two
+matrix_until() {  # matrix_until <expected> <file>: on a busy node, DNS and Calico can take longer; retry up to 6 times
+  local m
+  for _ in 1 2 3 4 5 6; do m=$(matrix); grep -qE "$1" <<<"$m" && break; sleep 4; done
+  printf '%s\n' "$m" | tee "$2"
+}
 
 banner "Project 63 - NetworkPolicies with Calico" \
        "Default deny, one allow rule, and a cluster-wide Calico guardrail that a namespace's own policy cannot override."
@@ -44,28 +49,28 @@ note "kbx63 (env=prod): db (port 5432), api, web.   kbx63-sandbox (env=sandbox):
 check "the pods are ready" quiet kubectl -n kbx63 wait --for=condition=Ready pod/db --timeout=10s
 
 step "1. No policy: everyone reaches the database"
-matrix | tee "$OUT/1-none.txt"
+matrix_until "api yes +web yes +sandbox/experiment yes" "$OUT/1-none.txt"
 check "the sandbox reaches production's database" grep -q 'experiment yes' "$OUT/1-none.txt"
 
 step "2. Default deny in kbx63"
 kubectl apply -f "$HERE/default-deny.yaml" >/dev/null; settle
-matrix | tee "$OUT/2-deny.txt"
+matrix_until "api no +web no +sandbox/experiment no" "$OUT/2-deny.txt"
 check "nobody reaches the database" grep -q 'api no    web no    sandbox/experiment no' "$OUT/2-deny.txt"
 
 step "3. One allow rule: api to db on 5432"
 kubectl apply -f "$HERE/allow-api-to-db.yaml" >/dev/null; settle
-matrix | tee "$OUT/3-allow.txt"
+matrix_until "api yes +web no +sandbox/experiment no" "$OUT/3-allow.txt"
 check "only api reaches the database" grep -q 'api yes   web no    sandbox/experiment no' "$OUT/3-allow.txt"
 
 step "4. Someone adds a rule that is too broad"
 kubectl apply -f "$HERE/too-broad.yaml" >/dev/null; settle
-matrix | tee "$OUT/4-broad.txt"
+matrix_until "experiment yes" "$OUT/4-broad.txt"
 note "Policies add up: allow-db-from-anywhere opens port 5432 to every namespace, the sandbox included."
 check "the sandbox reaches the database again" grep -q 'experiment yes' "$OUT/4-broad.txt"
 
 step "5. A Calico guardrail: sandbox never reaches prod"
 kubectl apply -f "$HERE/guardrail.yaml" >/dev/null; settle
-matrix | tee "$OUT/5-guardrail.txt"
+matrix_until "api yes .*experiment no" "$OUT/5-guardrail.txt"
 note "The GlobalNetworkPolicy has order 100; Calico gives Kubernetes NetworkPolicies order 1000, so it is evaluated first."
 note "Its Deny ends the evaluation for sandbox traffic; its Pass hands all other traffic on to the namespace's own policies."
 check "the guardrail blocks the sandbox despite the broad rule" grep -q 'experiment no' "$OUT/5-guardrail.txt"

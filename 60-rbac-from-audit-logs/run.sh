@@ -16,8 +16,9 @@ cleanup() { kubectl delete namespace "$NS" --wait=false >/dev/null 2>&1; }
 trap cleanup EXIT
 can() { kubectl auth can-i "$@" --as "$SA" -n "$NS" 2>/dev/null; }
 calls() {  # the reporter's API calls in the audit log since the given time: verb, resource, name, response code
+  # -R with fromjson?: a line the API server was still writing (or a damaged one) is skipped, not fatal
   docker exec "$NODE" cat /var/log/kubernetes/audit/audit.log |
-    jq -c --arg u "$SA" --arg t "$1" 'select(.user.username == $u and .stageTimestamp >= $t)' > "$OUT/audit-$2.jsonl"
+    jq -R -c --arg u "$SA" --arg t "$1" 'fromjson? | select(.user.username == $u and .stageTimestamp >= $t)' > "$OUT/audit-$2.jsonl"
 }
 last_status() { kubectl -n "$NS" logs deploy/reporter --tail=1 2>/dev/null; }
 
