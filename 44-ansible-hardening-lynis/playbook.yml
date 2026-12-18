@@ -1,0 +1,12 @@
+# Harden the app server with the DevSec os_hardening role.
+- name: Harden the app server
+  hosts: app
+  gather_facts: true
+  vars:
+    # A container shares the host's kernel and its mounts: it cannot run auditd, set kernel parameters or
+    # remount /proc, /dev or /tmp. The role skips sysctl in containers by itself; the other two are off here.
+    # On a virtual machine, leave them on.
+    os_auditd_enabled: false
+    os_minimize_access_enabled: false
+  roles:
+    - devsec.hardening.os_hardening

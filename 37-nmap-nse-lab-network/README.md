@@ -29,6 +29,7 @@
 ## Files
 
 - `run.sh`: creates the network `kbx-lab37` (192.168.237.0/24), writes each host's config in a vulnerable and a fixed form, runs the scans and removes everything at the end.
+- On some kernels vsftpd 3.0.5 crashes on Nmap's version probes. The files host restarts it in a loop, and the run notes how many times it crashed: a reminder that a scan can take down a fragile service.
 - `nmap.Dockerfile`: Nmap and its NSE scripts from Alpine's packages. The scanner joins the lab network as 192.168.237.99.
 - `target.Dockerfile`: one Alpine image with nginx, Python, vsftpd, Redis and OpenSSH; each host runs one service from it.
 - `nmap_report.py`: turns Nmap's XML output into a short table and a JSON summary for the checks.

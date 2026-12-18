@@ -46,8 +46,9 @@ up() {  # up vuln|fixed: (re)start the four hosts with that variant
   run_host() { docker run -d --name "kbx37-$1" --hostname "$1" --network "$NET" --ip "$2" \
     -v "$OUT/conf:/conf:ro" -v "$OUT/srv:/srv:ro" "$TARGET_IMAGE" sh -c "$3" >/dev/null; }
   run_host web 192.168.237.10 "$web"
-  # vsftpd refuses a config file that root does not own, so it gets a root-owned copy.
-  run_host files 192.168.237.20 "mkdir -p /var/empty && install -o root -m 600 /conf/vsftpd-$v.conf /etc/vsftpd/lab.conf && exec vsftpd /etc/vsftpd/lab.conf"
+  # vsftpd refuses a config file that root does not own, so it gets a root-owned copy. On some kernels
+  # vsftpd 3.0.5 crashes on Nmap's version probes; a loop restarts it, as a service manager would.
+  run_host files 192.168.237.20 "mkdir -p /var/empty && install -o root -m 600 /conf/vsftpd-$v.conf /etc/vsftpd/lab.conf && while :; do vsftpd /etc/vsftpd/lab.conf; echo \"vsftpd exited with code \$?\" >&2; sleep 0.2; done"
   run_host cache 192.168.237.30 "$redis"
   run_host bastion 192.168.237.40 "exec /usr/sbin/sshd -D -e -f /conf/sshd-$v.conf"
   sleep 3
@@ -78,6 +79,8 @@ step "2. Every port, and what is listening"
 nmap -n -sS -sV -p- --open -T4 "${IPS[@]}" -oX - > "$OUT/ports-before.xml" 2>/dev/null
 report "$OUT/ports-before.xml" --json "$OUT/ports-before.json"
 note "-p- checks all 65,535 TCP ports; -sV talks to each open one to name the product and version."
+crashes=$(docker logs kbx37-files 2>&1 | grep -c 'vsftpd exited' || true)
+[[ "$crashes" -gt 0 ]] && note "vsftpd crashed $crashes time(s) during the version scan and was restarted: probes can knock over a fragile service."
 expect_eq "open ports" "$(jq length "$OUT/ports-before.json")" 5
 check "the debug web server on port 8000 is found" jqt '."192.168.237.10:8000"' "$OUT/ports-before.json"
 
