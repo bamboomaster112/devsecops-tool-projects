@@ -1,0 +1,6 @@
+includes:
+    - /tools/strict-rules/rules.neon
+parameters:
+    level: max
+    paths:
+        - ../app-fixed/src
