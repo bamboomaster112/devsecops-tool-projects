@@ -1,0 +1,12 @@
+{
+  "name": "kbx-cms",
+  "version": "3.2.0",
+  "private": true,
+  "description": "Content editor for the shop's product pages",
+  "main": "server.js",
+  "dependencies": {
+    "dompurify": "3.2.4",
+    "express": "4.21.2",
+    "tinymce": "6.8.6"
+  }
+}
