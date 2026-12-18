@@ -71,6 +71,9 @@ install_tgz bearer 2.1.3 \
 install_tgz trufflehog 3.100.2 \
   https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.2/trufflehog_3.100.2_linux_amd64.tar.gz \
   95768c11ecada399e88df145e9ea00fee3a83f473a63498892b492b168b06ee6
+install_bin talisman 1.37.0 \
+  https://github.com/thoughtworks/talisman/releases/download/v1.37.0/talisman_linux_amd64 \
+  8e0ae8bb7b160bf10c4fa1448beb04a32a35e63505b3dddff74a092bccaaa7e4
 
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then

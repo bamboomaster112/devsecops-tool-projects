@@ -1,3 +1,4 @@
 # Python tools for the Series 2 labs, installed into ~/.venvs/devsecops by install-series2.sh.
 zizmor==1.33.1
 pip-audit==2.10.1
+pre-commit==4.7.0
