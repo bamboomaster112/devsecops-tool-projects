@@ -1,0 +1,26 @@
+# Falco over an audit log file: no kernel driver, the k8saudit plugin reads the file and Falco exits at its end.
+# Project 82: the upstream k8saudit rules plus kbx82_rules.yaml, NOTICE and above.
+engine:
+  kind: nodriver
+plugins:
+  - name: k8saudit
+    library_path: /kbx/plugins/libk8saudit.so
+    init_config: ""
+    open_params: "/kbx/logs/audit.jsonl"
+  - name: json
+    library_path: /kbx/plugins/libjson.so
+    init_config: ""
+load_plugins: [k8saudit, json]
+rules_files:
+  - /kbx/rules/k8s_audit_rules.yaml
+  - /kbx/local/kbx82_rules.yaml
+# Every rule that matches an event raises its alert (the default stops at the first match).
+rule_matching: all
+priority: notice
+json_output: true
+json_include_output_property: true
+stdout_output:
+  enabled: true
+log_stderr: true
+log_syslog: false
+log_level: info

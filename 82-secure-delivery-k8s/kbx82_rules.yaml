@@ -1,0 +1,14 @@
+# Project 82: a shell in a pod of a delivered app. Nobody should need one in production; when someone does,
+# it is either an incident or a break-glass session, and both deserve an alert with who and what.
+- rule: KBX Shell In A Delivered App
+  desc: Someone started a shell in a pod of the kbx82 namespace (kubectl exec or attach)
+  condition: >
+    kevt_started and pod_subresource and ka.target.subresource in (exec, attach)
+    and ka.target.namespace = "kbx82"
+    and (ka.uri.param[command] in (sh, bash, ash, zsh, /bin/sh, /bin/bash, /bin/ash))
+  output: >
+    Shell in a delivered app (user=%ka.user.name pod=%ka.target.name ns=%ka.target.namespace
+    command=%ka.uri.param[command] source=%jevt.value[/sourceIPs/0])
+  priority: CRITICAL
+  source: k8s_audit
+  tags: [k8s, kbx, execution]

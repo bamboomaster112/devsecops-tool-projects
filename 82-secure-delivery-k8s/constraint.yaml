@@ -1,0 +1,15 @@
+# Gatekeeper: in namespaces labelled kbx82-delivery=on, images come from the company registry only.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: KbxAllowedRegistries
+metadata:
+  name: kbx82-company-registry
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    namespaceSelector:
+      matchLabels: {kbx82-delivery: "on"}
+  parameters:
+    registries: ["registry.local:5000/kbx82/"]
