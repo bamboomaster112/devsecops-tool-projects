@@ -1,0 +1,8 @@
+name: kbx-baseline
+title: KBX Linux server baseline
+maintainer: Platform Security
+summary: SSH settings, accounts, packages and file permissions every KBX server must meet.
+version: 1.0.0
+license: Apache-2.0
+supports:
+  - platform-family: linux
