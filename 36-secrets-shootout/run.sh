@@ -44,8 +44,8 @@ note "trufflehog filesystem --no-verification    $(jq -s length "$OUT/trufflehog
 jq -r '"\(.SourceMetadata.Data.Filesystem.file) \(.DetectorName)"' "$OUT/trufflehog.json" | while read -r f r; do echo "$(echo "$f" | case_of) trufflehog $r"; done >> "$HITS"
 
 timed docker run --rm -v "$ZOO:/zoo:ro" -w /zoo -u "$(id -u):$(id -g)" -e HOME=/tmp "$DS_IMAGE" \
-  detect-secrets scan --all-files . > "$OUT/detect-secrets.json" 2>/dev/null
-note "detect-secrets scan --all-files            $(jq '[.results[][]] | length' "$OUT/detect-secrets.json") findings   $(cat "$OUT/.t")s"
+  detect-secrets scan --all-files --no-verify . > "$OUT/detect-secrets.json" 2>/dev/null
+note "detect-secrets scan --no-verify             $(jq '[.results[][]] | length' "$OUT/detect-secrets.json") findings   $(cat "$OUT/.t")s"
 jq -r '.results | to_entries[] | .key as $f | .value[] | "\($f) \(.type | gsub(" "; "-"))"' "$OUT/detect-secrets.json" | while read -r f r; do echo "$(echo "$f" | case_of) detect-secrets $r"; done >> "$HITS"
 
 (cd "$ZOO" && timed semgrep scan --config p/secrets --json --metrics off --disable-version-check --quiet . > "$OUT/semgrep.json" 2>/dev/null)
@@ -55,7 +55,7 @@ jq -r '.results[] | "\(.path) \(.check_id | split(".") | last)"' "$OUT/semgrep.j
 timed kingfisher scan "$ZOO" --no-validate --no-update-check --format json -o "$OUT/kingfisher.json" >/dev/null 2>&1
 note "kingfisher scan --no-validate              $(jq '.findings | length' "$OUT/kingfisher.json") findings   $(cat "$OUT/.t")s"
 jq -r '.findings[] | "\(.finding.path) \(.rule.id)"' "$OUT/kingfisher.json" | while read -r f r; do echo "$(echo "$f" | case_of) kingfisher $r"; done >> "$HITS"
-note "Validation is off for TruffleHog and Kingfisher, so every tool is scored on detection alone."
+note "Validation is off for TruffleHog, Kingfisher and detect-secrets, so every tool is scored on detection alone."
 check "all five scanners wrote results" bash -c "for t in gitleaks trufflehog detect-secrets semgrep kingfisher; do grep -q \" \$t \" '$HITS' || exit 1; done"
 
 step "2. The scorecard"

@@ -46,7 +46,8 @@ up() {  # up vuln|fixed: (re)start the four hosts with that variant
   run_host() { docker run -d --name "kbx37-$1" --hostname "$1" --network "$NET" --ip "$2" \
     -v "$OUT/conf:/conf:ro" -v "$OUT/srv:/srv:ro" "$TARGET_IMAGE" sh -c "$3" >/dev/null; }
   run_host web 192.168.237.10 "$web"
-  run_host files 192.168.237.20 "mkdir -p /var/empty && exec vsftpd /conf/vsftpd-$v.conf"
+  # vsftpd refuses a config file that root does not own, so it gets a root-owned copy.
+  run_host files 192.168.237.20 "mkdir -p /var/empty && install -o root -m 600 /conf/vsftpd-$v.conf /etc/vsftpd/lab.conf && exec vsftpd /etc/vsftpd/lab.conf"
   run_host cache 192.168.237.30 "$redis"
   run_host bastion 192.168.237.40 "exec /usr/sbin/sshd -D -e -f /conf/sshd-$v.conf"
   sleep 3

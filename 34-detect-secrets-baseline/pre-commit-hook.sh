@@ -5,4 +5,4 @@ files=$(git diff --cached --name-only --diff-filter=ACM)
 [ -z "$files" ] && exit 0
 # shellcheck disable=SC2086
 docker run --rm -v "$PWD:/src" -u "$(id -u):$(id -g)" -e HOME=/tmp "${DS_IMAGE:-kbx-detect-secrets:1.5.0}" \
-  detect-secrets-hook --baseline .secrets.baseline $files
+  detect-secrets-hook --no-verify --baseline .secrets.baseline $files

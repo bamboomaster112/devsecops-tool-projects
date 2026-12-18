@@ -34,6 +34,7 @@ banner "Project 34 - detect-secrets: a baseline, a hook and an audit" \
        "Accept the secrets you already have into a baseline, block every new one, and label each finding."
 fact "detect-secrets is by Yelp. It was built for the day you add secret scanning to a repository that already has years of history."
 fact "The baseline stores a SHA-1 hash of each secret, its file, line and type, never the secret itself."
+fact "By default detect-secrets tests AWS keys and Slack tokens with a network call and drops those that fail; --no-verify turns that off."
 
 step "0. The export service and its past"
 docker image inspect "$IMAGE" >/dev/null 2>&1 || quiet docker build -t "$IMAGE" -f "$HERE/detect-secrets.Dockerfile" "$HERE"
@@ -62,7 +63,7 @@ note "docs/setup.md         an example database URL with the password changeme"
 check "the image and the repository are ready" quiet docker image inspect "$IMAGE"
 
 step "1. Scan once, keep a baseline"
-ds detect-secrets scan > "$REPO/.secrets.baseline" 2>"$OUT/scan.err"
+ds detect-secrets scan --no-verify > "$REPO/.secrets.baseline" 2>"$OUT/scan.err"
 findings
 n=$(jq '[.results[][]] | length' "$REPO/.secrets.baseline")
 d=$(jq '[.results[][] | .hashed_secret] | unique | length' "$REPO/.secrets.baseline")
@@ -132,7 +133,7 @@ EOF
 printf 'import os\n\nSLACK_WEBHOOK = os.environ["SLACK_WEBHOOK"]\n' > "$REPO/app/notify.py"
 sed -i 's/"}$/"}  # pragma: allowlist secret (test-only user, SEC-218)/' "$REPO/tests/fixtures/users.py"
 note "settings.py and notify.py read from the role and the environment; the test fixture gets an inline pragma with its reason."
-ds detect-secrets scan --baseline .secrets.baseline 2>>"$OUT/scan.err"
+ds detect-secrets scan --no-verify --baseline .secrets.baseline 2>>"$OUT/scan.err"
 findings
 note "scan --baseline updated the baseline in place: removed secrets dropped out, the audit labels stayed."
 gate; rc=$?
@@ -145,7 +146,7 @@ step "5. The shortcut the gate catches"
 echo "REDIS_PASSWORD = \"$(rand_alnum 20)\"" > "$REPO/app/cache.py"
 commit "Cache" > /dev/null 2>&1; rc_e=$?
 note "A developer adds app/cache.py with a Redis password. The hook stops the commit (exit code $rc_e)."
-ds detect-secrets scan --baseline .secrets.baseline 2>>"$OUT/scan.err"
+ds detect-secrets scan --no-verify --baseline .secrets.baseline 2>>"$OUT/scan.err"
 commit "Cache" > /dev/null 2>&1; rc_f=$?
 note "Instead of fixing it, they run detect-secrets scan --baseline and commit again: exit code $rc_f. The hook is satisfied."
 gate; rc=$?

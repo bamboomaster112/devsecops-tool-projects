@@ -56,7 +56,7 @@
 
 ### Step 1: Run the five scanners
 
-Each scanner writes JSON, and the script maps every finding to its case by folder. TruffleHog runs with `--no-verification` and Kingfisher with `--no-validate`, so all five are scored on detection alone, and the run makes no network calls apart from Semgrep fetching its rules.
+Each scanner writes JSON, and the script maps every finding to its case by folder. TruffleHog runs with `--no-verification`, Kingfisher with `--no-validate` and detect-secrets with `--no-verify`, so all five are scored on detection alone, and the run makes no network calls apart from Semgrep fetching its rules.
 
 ### Step 2: The scorecard
 

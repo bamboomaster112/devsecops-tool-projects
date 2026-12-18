@@ -15,6 +15,7 @@
 - detect-secrets has 27 plugins (AWS, Slack, Stripe, private keys, entropy checks, keywords and more) and 11 filters that drop likely false positives, such as UUIDs, `${VAR}` templates and lock files.
 - One secret can produce several findings. The AWS secret key in this lab matches the AWS plugin, the Base64 entropy plugin and the keyword plugin.
 - The audit question is "Should this string be committed to the repository?". Answering **y** marks a false positive; **n** marks a real secret.
+- By default detect-secrets checks AWS keys and Slack tokens with a network call, and drops the ones the service rejects. That makes results depend on the network, so this lab runs every scan and the hook with `--no-verify`.
 - `# pragma: allowlist secret` on a line tells every detect-secrets scan to skip that line. It is visible in code review, which a baseline entry is not.
 
 ## The idea
@@ -31,7 +32,7 @@
 ## Files
 
 - `run.sh`: builds the repository in `out/export-service` and runs the five steps. Every secret is generated at run time and is fake.
-- `pre-commit-hook.sh`: the Git pre-commit hook. It runs `detect-secrets-hook --baseline .secrets.baseline` on the staged files.
+- `pre-commit-hook.sh`: the Git pre-commit hook. It runs `detect-secrets-hook --no-verify --baseline .secrets.baseline` on the staged files.
 - `detect-secrets.Dockerfile`: detect-secrets 1.5.0 and Git in a Python image. The script builds it on the first run.
 
 ## Walkthrough
