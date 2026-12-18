@@ -102,6 +102,23 @@ install_zip katana 1.9.0 \
   https://github.com/projectdiscovery/katana/releases/download/v1.9.0/katana_1.9.0_linux_amd64.zip \
   143281b738bfc745469447930529c085ac84122cf5c94ed25ed54542f1a8f59f
 
+# --- IaC tools (labs 44 to 49) -------------------------------------------------------
+install_zip tflint 0.66.0 \
+  https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip \
+  22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e
+# The TFLint AWS ruleset goes where TFLINT_PLUGIN_DIR points in lab 46, so tflint --init is not needed.
+TFLINT_AWS_DIR="$HOME/.kbx/tflint-plugins/github.com/terraform-linters/tflint-ruleset-aws/0.50.0"
+if [[ -x "$TFLINT_AWS_DIR/tflint-ruleset-aws" ]]; then
+  skip tflint-ruleset-aws 0.50.0
+else
+  log "Installing tflint-ruleset-aws 0.50.0"
+  curl -fsSL -o "$tmp/aws.zip" https://github.com/terraform-linters/tflint-ruleset-aws/releases/download/v0.50.0/tflint-ruleset-aws_linux_amd64.zip
+  echo "cdd433fdbc0929e7b9f9709dd9e72237fdfe1fc235674445c284b1e4b94a5c26  $tmp/aws.zip" | sha256sum -c --quiet
+  mkdir -p "$TFLINT_AWS_DIR"
+  python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extract("tflint-ruleset-aws", sys.argv[2])' "$tmp/aws.zip" "$TFLINT_AWS_DIR"
+  chmod 0755 "$TFLINT_AWS_DIR/tflint-ruleset-aws"
+fi
+
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then
   echo "The Series 1 venv is missing: run ./setup/install-extras.sh first." >&2
