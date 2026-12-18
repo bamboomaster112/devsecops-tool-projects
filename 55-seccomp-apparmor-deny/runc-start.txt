@@ -1,20 +1,46 @@
-# System calls the container runtime (runc) makes after the seccomp filter is installed and before it starts
-# the app, plus rt_sigreturn for signal handling. Found by removing one at a time until the container no
-# longer started or served a page (runc 1.5.3). They are allowed for every container, whatever the app does.
+# System calls the container runtime needs after the seccomp filter is installed and before the app starts.
+# runc installs the filter from Go code, so the Go runtime's own calls (futex, nanosleep, sched_yield, signals,
+# memory) must stay allowed too. A smaller list that worked on one host left runc spinning at 100% CPU on another,
+# because the Go scheduler hit a blocked call there: keep the whole list.
 capget
 capset
+clone
+clone3
+close_range
+epoll_create1
+epoll_ctl
+epoll_pwait
+execve
+exit
 fcntl
 fstat
 fstatfs
 futex
 getdents64
+getpid
 getppid
+getrandom
+getrlimit
+gettid
+madvise
+mmap
+munmap
+nanosleep
 newfstatat
 openat
+pipe2
 prctl
+prlimit64
+read
 readlinkat
+rseq
 rt_sigreturn
+sched_yield
+set_robust_list
 setgid
 setgroups
 setuid
+sigaltstack
 statx
+tgkill
+write

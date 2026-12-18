@@ -12,7 +12,7 @@
 ## Did you know?
 
 - A blocked system call never reaches the kernel's code for it. The program gets an error, here `EPERM` ("Operation not permitted"), and handles it like any other failure.
-- Docker's default seccomp profile allows about 400 system call names across architectures and capabilities. This web server needs 25, plus 17 that runc uses to start it.
+- Docker's default seccomp profile allows about 400 system call names across architectures and capabilities. This web server needs 25, plus about 40 that runc and its Go runtime use to start it.
 - `unshare` is the first step of many container escapes, because a new user namespace gives a process capabilities inside it. The default profile blocks it unless the container has `CAP_SYS_ADMIN`.
 - `--privileged` turns seccomp and AppArmor off, along with every other default protection.
 - On a host with AppArmor, the `docker-default` profile denies `mount` even to a container that was given `CAP_SYS_ADMIN`.
@@ -25,14 +25,14 @@
 | 1 | The default seccomp profile: `Seccomp: 2` in the container, `unshare -U` and `unshare -m` blocked; with `seccomp=unconfined`, `Seccomp: 0` |
 | 2 | AppArmor `docker-default`: `mount` denied even with `CAP_SYS_ADMIN`, allowed with `apparmor=unconfined` (on a host without AppArmor, only the capability check remains) |
 | 3 | `strace -f` records the server's system calls while it serves 3 pages and 3 not-found errors: 25 calls, with `accept` and no `connect` |
-| 4 | `make_profile.py`: the traced calls plus `runc-start.txt` become `tight.json`, 42 calls, everything else `EPERM` |
+| 4 | `make_profile.py`: the traced calls plus `runc-start.txt` become `tight.json`, about 60 calls, everything else `EPERM` |
 | 5 | Under `tight.json` the page is served; outbound connections, `chmod`, `touch`, `unshare` and `ls -l` fail |
 | 6 | The same profile without `accept`: the container runs but serves nothing |
 
 ## Files
 
 - `app.Dockerfile`: Alpine 3.22 with `busybox-extras` (for `httpd`) and `strace` (only so the lab can trace).
-- `runc-start.txt`: the 17 calls runc makes after the filter is installed, found by removing one at a time until the container no longer started.
+- `runc-start.txt`: the calls runc and its Go runtime make after the filter is installed and before the app starts.
 - `make_profile.py`: reads an strace log and writes a seccomp profile with `defaultAction: SCMP_ACT_ERRNO` and one allow list.
 - `run.sh`: runs the demos and the trace, builds the profiles and saves `trace.txt`, `tight.json` and `broken.json` in `out/`.
 
@@ -52,7 +52,7 @@ The server runs under `strace -f` with `CAP_SYS_PTRACE` while another container 
 
 ### Step 4: The profile
 
-`make_profile.py` adds the 17 calls in `runc-start.txt`, because the runtime installs the filter before it starts the app and needs a few calls of its own after that. `tight.json` allows 42 calls; every other call returns `EPERM`.
+`make_profile.py` adds the calls in `runc-start.txt`, because the runtime installs the filter before it starts the app and needs calls of its own after that. runc is written in Go, so that includes the Go scheduler's calls (`futex`, `nanosleep`, `sched_yield`, signal handling). A smaller list, cut down until the container stopped starting on one host, left `runc init` spinning at 100% CPU on another: the runtime is part of what the profile has to allow. `tight.json` allows about 60 calls; every other call returns `EPERM`.
 
 ### Step 5: The server, and an attacker's shell
 
@@ -75,7 +75,7 @@ Without `accept` the container starts and runs, but every request times out. A t
 ## Results
 
 - The default seccomp and AppArmor profiles, shown blocking `unshare` and `mount`.
-- A 42-call seccomp profile from a trace, against about 400 names in Docker's default.
+- A seccomp profile of about 60 calls from a trace, against about 400 names in Docker's default.
 - The server working under it, and five attacker commands failing.
 
 ## How this makes you safer

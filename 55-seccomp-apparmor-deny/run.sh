@@ -93,7 +93,7 @@ note "Everything else returns EPERM: defaultAction SCMP_ACT_ERRNO, defaultErrnoR
 expect_ge "system calls in the tight profile" "$TIGHT" 30
 
 step "5. The app under the tight profile"
-docker run -d --name kbx55-tight --network "$NET" --security-opt "seccomp=$OUT/tight.json" "$APP_IMAGE" >/dev/null
+timeout 60 docker run -d --name kbx55-tight --network "$NET" --security-opt "seccomp=$OUT/tight.json" "$APP_IMAGE" >/dev/null
 wait_page kbx55-tight
 note "GET /: $(fetch_page kbx55-tight)"
 note "Commands an attacker with a shell in the container would try:"
@@ -113,7 +113,7 @@ check "unshare is blocked" has_eperm "$UNSHARE"
 
 step "6. Too tight: trace the real workload"
 python3 "$HERE/make_profile.py" "$OUT/trace.txt" "$HERE/runc-start.txt" --without accept > "$OUT/broken.json"
-docker run -d --name kbx55-broken --network "$NET" --security-opt "seccomp=$OUT/broken.json" "$APP_IMAGE" >/dev/null; sleep 2
+timeout 60 docker run -d --name kbx55-broken --network "$NET" --security-opt "seccomp=$OUT/broken.json" "$APP_IMAGE" >/dev/null; sleep 2
 note "The same profile without accept: the container is $(docker inspect -f '{{.State.Status}}' kbx55-broken), and GET / gives: $(fetch_page kbx55-broken)"
 note "A trace that misses a code path (an error page, a reload, a health check) breaks the app in production. Trace the"
 note "real traffic, including errors, or run the profile with SCMP_ACT_LOG first and read the kernel log before enforcing."
