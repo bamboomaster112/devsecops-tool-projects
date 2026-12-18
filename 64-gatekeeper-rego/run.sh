@@ -42,7 +42,7 @@ kubectl -n "$NS" run legacy-nginx --image=docker.io/library/nginx:1.29-alpine --
 kubectl -n "$NS" run legacy-tools --image=docker.io/library/busybox:1.37 --restart=Never --labels=owner=ops --command -- sleep 3600 >/dev/null
 note "Gatekeeper $GK_VERSION (Helm chart, one replica, audit every 10 seconds) in gatekeeper-system."
 note "Before any policy, two pods start in $NS from Docker Hub without the labels the team agreed on."
-check "Gatekeeper is running" kubectl -n gatekeeper-system rollout status deploy/gatekeeper-controller-manager --timeout=60s
+check "Gatekeeper is running" quiet kubectl -n gatekeeper-system rollout status deploy/gatekeeper-controller-manager --timeout=60s
 
 step "1. The policies, in Rego"
 kubectl apply -f "$HERE/template-allowed-registries.yaml" -f "$HERE/template-required-labels.yaml" >/dev/null
@@ -62,7 +62,7 @@ note "Docker Hub image:                     $(pod new-nginx docker.io/library/ng
 note "Trusted registry, no labels:         $(pod new-pause1 registry.k8s.io/pause:3.10)"
 note "Trusted registry, labels as agreed:  $(pod new-pause2 registry.k8s.io/pause:3.10 owner=ana@kbx.example,team=payments)"
 check "the Docker Hub pod was denied" bash -c "! kubectl -n $NS get pod new-nginx >/dev/null 2>&1"
-check "the pod without labels was created, with a warning" kubectl -n "$NS" get pod new-pause1
+check "the pod without labels was created, with a warning" quiet kubectl -n "$NS" get pod new-pause1
 
 step "3. Audit: what was already running"
 for _ in $(seq 30); do

@@ -41,7 +41,7 @@ kubectl apply -f "$HERE/webapp.yaml" >/dev/null
 kubectl -n "$NS" rollout status deploy/webapp --timeout=180s >/dev/null
 note "webapp runs as uid 10001 with the service account webapp, which a RoleBinding gives kbx61-pod-manager:"
 note "create, get, list and delete pods, and exec into them, in $NS. The namespace has no Pod Security labels."
-check "the web app is running" kubectl -n "$NS" rollout status deploy/webapp --timeout=10s
+check "the web app is running" quiet kubectl -n "$NS" rollout status deploy/webapp --timeout=10s
 
 step "1. The attack, from a shell inside the web app's pod"
 attack before

@@ -41,7 +41,7 @@ kubectl -n kbx63 wait --for=condition=Ready pod --all --timeout=180s >/dev/null
 kubectl -n kbx63-sandbox wait --for=condition=Ready pod --all --timeout=180s >/dev/null
 note "Calico $(kubectl -n kube-system get ds calico-node -o jsonpath='{.spec.template.spec.containers[0].image}' | sed 's/.*://')"
 note "kbx63 (env=prod): db (port 5432), api, web.   kbx63-sandbox (env=sandbox): experiment."
-check "the pods are ready" kubectl -n kbx63 wait --for=condition=Ready pod/db --timeout=10s
+check "the pods are ready" quiet kubectl -n kbx63 wait --for=condition=Ready pod/db --timeout=10s
 
 step "1. No policy: everyone reaches the database"
 matrix | tee "$OUT/1-none.txt"

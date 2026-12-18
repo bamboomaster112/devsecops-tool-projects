@@ -53,7 +53,7 @@ PASSWORD="kbx62-$(rand_alnum 16)"
 kubectl -n "$NS" create secret generic db-creds --from-literal=password="$PASSWORD" >/dev/null
 note "kbx62/db-creds holds a password made for this run: $PASSWORD"
 note "kubectl shows it base64-encoded: $(kubectl -n "$NS" get secret db-creds -o jsonpath='{.data.password}')"
-check "the Secret exists" kubectl -n "$NS" get secret db-creds
+check "the Secret exists" quiet kubectl -n "$NS" get secret db-creds
 
 step "1. Read it straight from etcd"
 etcd_get "$NS" db-creds > "$OUT/etcd-before.txt"

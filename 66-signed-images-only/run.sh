@@ -86,7 +86,7 @@ YAML
 kubectl apply -f "$OUT/policy.yaml" >/dev/null; sleep 5
 note "policy-controller $(kubectl -n cosign-system get deploy policy-controller-webhook -o jsonpath='{.spec.template.spec.containers[0].image}' | sed 's/@.*//; s/.*://') in cosign-system; namespace $NS opted in with policy.sigstore.dev/include=true."
 note "ClusterImagePolicy kbx66-signed: images under $REG/kbx66/ need a signature from out/cosign.pub."
-check "the policy exists" kubectl get clusterimagepolicy kbx66-signed
+check "the policy exists" quiet kubectl get clusterimagepolicy kbx66-signed
 
 step "3. Admission"
 note "signed:   $(run_pod signed "$REG/kbx66/app:signed")"
@@ -94,7 +94,7 @@ note "unsigned: $(run_pod unsigned "$REG/kbx66/app:unsigned")"
 kubectl -n "$NS" wait --for=condition=Ready pod/signed --timeout=120s >/dev/null 2>&1
 note "The admitted pod's image, as stored: $(kubectl -n "$NS" get pod signed -o jsonpath='{.spec.containers[0].image}' 2>/dev/null)"
 note "policy-controller replaced the tag with the digest it verified, so the node runs exactly that image."
-check "the signed pod runs" kubectl -n "$NS" wait --for=condition=Ready pod/signed --timeout=5s
+check "the signed pod runs" quiet kubectl -n "$NS" wait --for=condition=Ready pod/signed --timeout=5s
 check "the unsigned pod was rejected" bash -c "! kubectl -n $NS get pod unsigned >/dev/null 2>&1"
 
 step "4. A moved tag"

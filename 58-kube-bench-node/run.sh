@@ -54,7 +54,7 @@ kind_up
 kubectl create namespace "$NS" >/dev/null 2>&1
 note "kind cluster $KBX_CLUSTER: $(kubectl get nodes -o jsonpath='{.items[0].status.nodeInfo.kubeletVersion}'), node $NODE."
 note "kube-bench v0.17.0 knows Kubernetes up to 1.35, so the Job names the CIS 2.0 benchmark (--benchmark cis-2.0)."
-check "the node is Ready" kubectl wait --for=condition=Ready "node/$NODE" --timeout=60s
+check "the node is Ready" quiet kubectl wait --for=condition=Ready "node/$NODE" --timeout=60s
 
 step "1. Run kube-bench on the node"
 bench before

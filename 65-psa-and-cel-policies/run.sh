@@ -29,7 +29,7 @@ step "0. The cluster and a namespace"
 kind_up
 kubectl create namespace "$NS" >/dev/null 2>&1; kind_wait_sa "$NS"
 note "Pod Security levels: privileged (no limits), baseline (blocks known privilege escalations), restricted (hardened)."
-check "the namespace exists" kubectl get namespace "$NS"
+check "the namespace exists" quiet kubectl get namespace "$NS"
 
 step "1. warn=restricted: find out first"
 psa pod-security.kubernetes.io/warn=restricted pod-security.kubernetes.io/warn-version=latest >/dev/null
@@ -55,7 +55,7 @@ kubectl -n "$NS" apply -f "$HERE/app-restricted.yaml" 2>&1 | say
 kubectl -n "$NS" rollout status deploy/shop --timeout=120s >/dev/null 2>&1
 note "With runAsNonRoot, a seccomp profile, no privilege escalation and no capabilities, the pod runs: $(kubectl -n "$NS" get pods -l app=shop --field-selector=status.phase=Running --no-headers 2>/dev/null | wc -l) running."
 check "the dry run warned about the existing pod" grep -q "existing pods" "$OUT/3-dryrun.txt"
-check "the restricted Deployment runs" kubectl -n "$NS" rollout status deploy/shop --timeout=5s
+check "the restricted Deployment runs" quiet kubectl -n "$NS" rollout status deploy/shop --timeout=5s
 
 step "4. CEL policies: what Pod Security does not cover"
 kubectl apply -f "$HERE/cel-policies.yaml" >/dev/null; sleep 3
@@ -66,7 +66,7 @@ kubectl -n "$NS" create service nodeport shop --tcp=80:8080 --dry-run=server 2>&
 note "A ClusterIP Service: $(kubectl -n "$NS" create service clusterip shop --tcp=80:8080 2>&1)"
 check "the :latest Deployment is denied by the CEL policy" grep -q "kbx65-no-latest-tag" "$OUT/4-latest.txt"
 check "the NodePort Service is denied" grep -q "kbx65-no-nodeport" "$OUT/4-nodeport.txt"
-check "the ClusterIP Service exists" kubectl -n "$NS" get service shop
+check "the ClusterIP Service exists" quiet kubectl -n "$NS" get service shop
 
 note "finished in $(( $(date +%s) - T0 ))s"
 summary "Project 65 - Built-in guardrails"
