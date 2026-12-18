@@ -76,9 +76,9 @@ step "2. Two admission controllers"
 helm upgrade --install gatekeeper gatekeeper --repo https://open-policy-agent.github.io/gatekeeper/charts \
   --version "$GK_VERSION" -n gatekeeper-system --create-namespace --wait --timeout 6m \
   --set replicas=1 --set auditInterval=60 --set postInstall.labelNamespace.enabled=false \
-  --set postInstall.probeWebhook.enabled=false >/dev/null
+  --set postInstall.probeWebhook.enabled=false >/dev/null 2>>"$OUT/helm.log"
 helm upgrade --install policy-controller policy-controller --repo https://sigstore.github.io/helm-charts \
-  --version "$PC_CHART" -n cosign-system --create-namespace --wait --timeout 6m >/dev/null
+  --version "$PC_CHART" -n cosign-system --create-namespace --wait --timeout 6m >/dev/null 2>>"$OUT/helm.log"
 # Images that no ClusterImagePolicy covers are Gatekeeper's to judge, so policy-controller only warns on them.
 kubectl -n cosign-system patch configmap config-policy-controller --type merge -p '{"data":{"no-match-policy":"warn"}}' >/dev/null
 kubectl apply -f "$KBX_ROOT/64-gatekeeper-rego/template-allowed-registries.yaml" >/dev/null
@@ -144,7 +144,7 @@ for line in sys.stdin:
     except ValueError: continue
     if e.get("stageTimestamp", "")[:19] >= sys.argv[1]: sys.stdout.write(line)' "$START" > "$OUT/logs/audit.jsonl"
 docker image inspect "$FALCO_IMAGE" >/dev/null 2>&1 || quiet docker pull "$FALCO_IMAGE"
-docker run --rm --network none -e HOST_ROOT=/ -v "$HERE/falco.yaml:/kbx/falco.yaml:ro" -v "$RULES:/kbx/rules:ro" \
+timeout -s INT 300 docker run --rm --network none -e HOST_ROOT=/ -v "$HERE/falco.yaml:/kbx/falco.yaml:ro" -v "$RULES:/kbx/rules:ro" \
   -v "$HERE:/kbx/local:ro" -v "$PLUGINS:/kbx/plugins:ro" -v "$OUT/logs:/kbx/logs:ro" \
   --entrypoint /usr/bin/falco "$FALCO_IMAGE" -c /kbx/falco.yaml --disable-source syscall 2>"$OUT/falco.log" | grep '^{' > "$OUT/alerts.jsonl"
 note "Falco (k8saudit plugin, the API server's audit log since $START UTC):"

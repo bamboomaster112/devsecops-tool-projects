@@ -5,7 +5,8 @@ engine:
 plugins:
   - name: k8saudit
     library_path: /kbx/plugins/libk8saudit.so
-    init_config: ""
+    # useAsync false: the plugin's async extraction keeps a thread spinning on a CPU and starves a 2-vCPU box (project 70).
+    init_config: '{"useAsync": false}'
     open_params: "/kbx/logs/audit.jsonl"
   - name: json
     library_path: /kbx/plugins/libjson.so
