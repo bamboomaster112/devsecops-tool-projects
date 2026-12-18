@@ -67,7 +67,7 @@ A second ExternalSecret asks for `secret/kbx68-admin/db` through the same Secret
 ## Results
 
 - A password that exists only in OpenBao, synced into the cluster and rotated without a deploy.
-- Measured delays: 3 seconds to the Secret, about 70 seconds to the file in the pod.
+- Measured delays on the KodeBox: 3 seconds to the Secret, 70 to 90 seconds to the file in the pod.
 - About 4 to 5 minutes, most of it installing ESO and waiting for the kubelet.
 
 ## How this makes you safer
