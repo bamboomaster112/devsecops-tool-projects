@@ -1,0 +1,15 @@
+# A Calico GlobalNetworkPolicy: cluster-wide, evaluated before every Kubernetes NetworkPolicy (order 100 against
+# their 1000), and its Deny is final. Sandbox namespaces can never reach production, whatever a namespace allows.
+apiVersion: crd.projectcalico.org/v1
+kind: GlobalNetworkPolicy
+metadata:
+  name: kbx63-sandbox-never-reaches-prod
+spec:
+  order: 100
+  namespaceSelector: env == 'prod'
+  types: ["Ingress"]
+  ingress:
+    - action: Deny
+      source:
+        namespaceSelector: env == 'sandbox'
+    - action: Pass

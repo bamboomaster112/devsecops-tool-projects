@@ -1,0 +1,16 @@
+# The one path the app needs: the api pod to the database, on the database port.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-to-db
+  namespace: kbx63
+spec:
+  podSelector:
+    matchLabels: {app: db}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: api}
+      ports:
+        - port: 5432

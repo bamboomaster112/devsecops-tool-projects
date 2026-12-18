@@ -1,0 +1,15 @@
+# A rule someone adds during an incident "to make it work": the database port, from every namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-db-from-anywhere
+  namespace: kbx63
+spec:
+  podSelector:
+    matchLabels: {app: db}
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - port: 5432

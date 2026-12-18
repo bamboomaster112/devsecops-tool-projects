@@ -1,0 +1,9 @@
+# Nothing reaches any pod in kbx63 unless another policy allows it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: kbx63
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
