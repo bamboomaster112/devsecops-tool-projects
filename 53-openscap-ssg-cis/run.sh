@@ -16,9 +16,17 @@ build() {  # build <tag> <Dockerfile> [build args]: images with no COPY are buil
   docker build -q -t "$1" "${@:3}" - < "$HERE/$2" >/dev/null
 }
 scan() {  # scan <web image tag> <report name> <profile> [oscap options]: results, HTML report, exit code in $RC
-  docker run --rm -v "$SSG_DIR:/ssg:ro" -v "$HERE/tailoring.xml:/tailoring.xml:ro" -v "$OUT:/out" "kbx53-scan:$1" \
-    oscap xccdf eval "${@:4}" --profile "$3" --results "/out/$2.xml" --report "/out/$2.html" "$DS" >"$OUT/$2.txt" 2>"$OUT/$2.err"
-  RC=$?
+  # A scan takes about a minute. OpenSCAP 1.3.9 has been seen to hang now and then on a busy host, so each attempt
+  # gets 5 minutes, and a scan that hangs is run once more.
+  local attempt
+  for attempt in 1 2; do
+    docker run --rm -v "$SSG_DIR:/ssg:ro" -v "$HERE/tailoring.xml:/tailoring.xml:ro" -v "$OUT:/out" "kbx53-scan:$1" \
+      timeout 300 oscap xccdf eval "${@:4}" --profile "$3" --results "/out/$2.xml" --report "/out/$2.html" "$DS" \
+      >"$OUT/$2.txt" 2>"$OUT/$2.err"
+    RC=$?
+    [ "$RC" -ne 124 ] && return
+    note "oscap did not finish within 5 minutes (attempt $attempt); running the scan again"
+  done
 }
 s() { python3 "$HERE/ssg_summary.py" "$OUT/$1.xml" "${@:2}"; }
 has_pkg() { docker run --rm "kbx53-web:$1" dpkg-query -W -f '${Status}' "$2" 2>/dev/null | grep -q 'install ok installed'; }
