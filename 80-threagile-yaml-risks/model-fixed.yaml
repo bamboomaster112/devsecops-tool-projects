@@ -58,6 +58,17 @@ data_assets:
     integrity: critical
     availability: operational
     justification_cia_rating: Whoever has it acts as the customer
+  Service secrets:
+    id: service-secrets
+    description: "REVIEW: database password and card processor API token"
+    usage: devops
+    origin: Platform team
+    owner: Platform team
+    quantity: very-few
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: Whoever has them can read every order or charge cards
 
 technical_assets:
   Customer browser:
@@ -148,9 +159,9 @@ technical_assets:
     size: application
     technology: web-server
     tags: [python, pci]
-    internet: true
+    internet: false   # REVIEW: only the WAF is reachable from the internet
     machine: container
-    encryption: none
+    encryption: transparent   # REVIEW: encrypted volumes
     owner: Shop team
     confidentiality: confidential
     integrity: critical
@@ -189,7 +200,7 @@ technical_assets:
     tags: [python, pci]
     internet: false
     machine: container
-    encryption: none
+    encryption: transparent   # REVIEW: encrypted volumes
     owner: Payments team
     confidentiality: strictly-confidential
     integrity: critical
@@ -198,7 +209,7 @@ technical_assets:
     multi_tenant: false
     redundant: true
     custom_developed_parts: true
-    data_assets_processed: [card-number, order]
+    data_assets_processed: [card-number, order, service-secrets]
     data_assets_stored: []
     data_formats_accepted: [json]
     communication_links:
@@ -237,7 +248,7 @@ technical_assets:
         readonly: true
         usage: devops
         data_assets_sent: []
-        data_assets_received: []
+        data_assets_received: [service-secrets]
       Send receipt:
         target: receipt-mailer
         description: "Ask for a receipt e-mail (REVIEW: HTTPS with a service token)"
@@ -291,7 +302,7 @@ technical_assets:
     tags: [python]
     internet: false
     machine: container
-    encryption: none
+    encryption: transparent   # REVIEW: encrypted volumes
     owner: Shop team
     confidentiality: confidential
     integrity: important
@@ -326,8 +337,8 @@ technical_assets:
     multi_tenant: false
     redundant: true
     custom_developed_parts: false
-    data_assets_processed: []
-    data_assets_stored: []
+    data_assets_processed: [service-secrets]
+    data_assets_stored: [service-secrets]
     data_formats_accepted: [json]
     communication_links: {}
 
@@ -368,7 +379,13 @@ trust_boundaries:
     id: internal
     description: Private network for the back end
     type: network-cloud-security-group
-    technical_assets_inside: [payment-service, orders-db, receipt-mailer, vault]
+    technical_assets_inside: [payment-service, orders-db, receipt-mailer]
+    trust_boundaries_nested: []
+  Secrets:
+    id: secrets
+    description: "REVIEW: the vault in a segment of its own"
+    type: network-cloud-security-group
+    technical_assets_inside: [vault]
     trust_boundaries_nested: []
   Payment provider:
     id: provider
@@ -445,6 +462,24 @@ risk_tracking:
     status: mitigated
     justification: The database accepts connections from the payment service only (NetworkPolicy, project 63)
     ticket: SEC-111
+    date: 2026-12-18
+    checked_by: Platform team
+  missing-waf@payment-service:
+    status: accepted
+    justification: An internal API behind mTLS and an address allow-list; the WAF protects the only internet entry
+    ticket: SEC-113
+    date: 2026-12-18
+    checked_by: Platform team
+  missing-identity-propagation@*:
+    status: accepted
+    justification: The payment service acts for the shop, not the customer; the order id ties each charge to its customer
+    ticket: SEC-114
+    date: 2026-12-18
+    checked_by: Payments team
+  unguarded-access-from-internet@*:
+    status: mitigated
+    justification: The WAF is the only internet entry; each hop accepts only its caller's address (ip_filtered)
+    ticket: SEC-115
     date: 2026-12-18
     checked_by: Platform team
   missing-identity-store@*:
