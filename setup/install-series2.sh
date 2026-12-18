@@ -58,6 +58,11 @@ install_bin osv-scanner 2.8.0 \
   https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64 \
   8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494
 
+# --- SAST tools (labs 25 to 30) ---------------------------------------------------
+install_tgz gosec 2.30.0 \
+  https://github.com/securego/gosec/releases/download/v2.30.0/gosec_2.30.0_linux_amd64.tar.gz \
+  3fcce2c4e802ff4169217874602a7df355e9a37bcb6ffaa34b08f3d5f336cdfb
+
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then
   echo "The Series 1 venv is missing: run ./setup/install-extras.sh first." >&2

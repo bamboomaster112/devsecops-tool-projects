@@ -1,0 +1,14 @@
+rules:
+  - id: go-sql-built-with-sprintf
+    message: SQL built with fmt.Sprintf and passed straight to the database. Use a ? or $1 parameter instead.
+    severity: ERROR
+    languages: [go]
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+    patterns:
+      - pattern-either:
+          - pattern: $DB.Query(fmt.Sprintf(...), ...)
+          - pattern: $DB.QueryRow(fmt.Sprintf(...), ...)
+          - pattern: $DB.Exec(fmt.Sprintf(...), ...)
+          - pattern: $DB.QueryContext($CTX, fmt.Sprintf(...), ...)
+          - pattern: $DB.ExecContext($CTX, fmt.Sprintf(...), ...)
