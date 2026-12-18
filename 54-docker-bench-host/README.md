@@ -21,7 +21,7 @@
 | Step | What happens |
 |---|---|
 | 0 | docker-bench-security cloned at v1.6.1 and run from an Alpine image; only host paths that exist are bound, all read-only |
-| 1 | All seven sections against this host's daemon: counts per section, the score, and the section 2 warnings |
+| 1 | All seven sections against this host's daemon: counts per section, the score (5 on the KodeBox), and the section 2 warnings |
 | 2 | A throwaway Docker-in-Docker daemon with default settings: 7 section 2 warnings, score -1 |
 | 3 | The same daemon with `daemon.hardened.json`: 6 warnings become passes, score 11; 2.12 (authorization plugin) remains |
 | 4 | What this host's `daemon.json` sets today, the two settings that change behaviour, and a check that the host daemon is unchanged |
@@ -41,7 +41,7 @@ The upstream instructions mount all of `/etc`. This project binds only the paths
 
 ### Step 1: This host's daemon
 
-All seven sections run, about 86 checks. Section 2 is the interesting one: with default settings it warns on the bridge traffic (`icc`), user namespaces, the authorization plugin, remote logging, `no-new-privileges`, live restore and the userland proxy. Sections 4 and 5 check every image and running container on the host.
+All seven sections run: 117 checks on the KodeBox, with a score of 5. Section 2 is the interesting one: on the KodeBox, as on any default install, it warns on the bridge traffic (`icc`), user namespaces, the authorization plugin, remote logging, `no-new-privileges`, live restore and the userland proxy. Sections 4 and 5 check every image and running container on the host.
 
 ### Step 2: Docker's defaults
 
@@ -65,7 +65,7 @@ The same throwaway daemon starts with `daemon.hardened.json`, and the bench runs
 
 ### Step 4: The host stays as it was
 
-The project prints which settings the host's own `daemon.json` has today (if it has one), then prints the two settings that change behaviour on a real host and checks that the host daemon's security options, log driver and live restore setting are the same at the end as at the start.
+The KodeBox's own `daemon.json` sets only `log-driver` and `log-opts`. The project prints the two settings that change behaviour on a real host and checks that the host daemon's security options, log driver and live restore setting are the same at the end as at the start.
 
 ## Results
 
