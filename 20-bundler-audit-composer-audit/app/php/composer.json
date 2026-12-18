@@ -1,0 +1,11 @@
+{
+  "name": "kbx/invoice-mailer",
+  "description": "Sends invoice e-mails; the dependencies were last updated in 2022.",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "guzzlehttp/guzzle": "7.4.0",
+    "twig/twig": "3.4.2",
+    "swiftmailer/swiftmailer": "6.3.0"
+  }
+}
