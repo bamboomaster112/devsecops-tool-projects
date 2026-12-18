@@ -1,0 +1,2 @@
+# The team's tfsec gate, as it ran in CI until now.
+minimum_severity: HIGH

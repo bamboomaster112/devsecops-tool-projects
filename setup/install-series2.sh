@@ -106,6 +106,12 @@ install_zip katana 1.9.0 \
 install_zip tflint 0.66.0 \
   https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip \
   22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e
+install_tgz trivy 0.77.0 \
+  https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
+  c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+install_bin tfsec 1.28.14 \
+  https://github.com/aquasecurity/tfsec/releases/download/v1.28.14/tfsec-linux-amd64 \
+  a32d0799bbefababaa4fcd814da9f4d251cd932789590b99d1d5fcb89ace6f68
 # The TFLint AWS ruleset goes where TFLINT_PLUGIN_DIR points in lab 46, so tflint --init is not needed.
 TFLINT_AWS_DIR="$HOME/.kbx/tflint-plugins/github.com/terraform-linters/tflint-ruleset-aws/0.50.0"
 if [[ -x "$TFLINT_AWS_DIR/tflint-ruleset-aws" ]]; then

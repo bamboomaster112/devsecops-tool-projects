@@ -1,0 +1,5 @@
+# The same gate for Trivy: HIGH and CRITICAL misconfigurations fail the build.
+severity:
+  - HIGH
+  - CRITICAL
+exit-code: 1
