@@ -1,0 +1,25 @@
+- name: Install the reporting agent
+  hosts: reports
+  become: true
+  tasks:
+    - name: Download the agent
+      ansible.builtin.get_url:
+        url: http://downloads.example.com/agent.tar.gz
+        dest: /opt/agent.tar.gz
+        mode: "0644"
+
+    - name: Install curl
+      ansible.builtin.apt:
+        name: curl
+        state: latest
+
+    - name: Create the service user
+      ansible.builtin.user:
+        name: reports
+        password: "{{ reports_password_hash }}"
+
+    - name: Make the data directory
+      ansible.builtin.file:
+        path: /srv/reports
+        state: directory
+        mode: "0777"

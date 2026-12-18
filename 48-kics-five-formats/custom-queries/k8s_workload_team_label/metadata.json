@@ -1,0 +1,10 @@
+{
+  "id": "4f6f1a52-7f0e-4c2b-9d0a-6a1b3c5d7e90",
+  "queryName": "Workload Without Team Label",
+  "severity": "HIGH",
+  "category": "Best Practices",
+  "descriptionText": "Company policy KBX-K8S-3: every Deployment carries a team label, so alerts and findings reach the owners.",
+  "descriptionUrl": "https://wiki.internal.example/policies/kbx-k8s-3",
+  "platform": "Kubernetes",
+  "descriptionID": "4f6f1a52"
+}

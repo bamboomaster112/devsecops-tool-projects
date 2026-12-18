@@ -40,7 +40,8 @@ for i in "$TARGET_IMAGE:target" "$ANSIBLE_IMAGE:controller"; do
 done
 docker network create "$NET" >/dev/null 2>&1
 mkdir -p "$OUT/keys"
-docker run --rm -u "$(id -u):$(id -g)" -v "$OUT/keys:/keys" "$ANSIBLE_IMAGE" ssh-keygen -q -t ed25519 -N '' -C ansible@kbx -f /keys/id_ed25519
+# ssh-keygen needs a user entry for its uid, so it runs as root and hands the files back to you.
+docker run --rm -v "$OUT/keys:/keys" "$ANSIBLE_IMAGE" sh -c "ssh-keygen -q -t ed25519 -N '' -C ansible@kbx -f /keys/id_ed25519 && chown $(id -u):$(id -g) /keys/id_ed25519 /keys/id_ed25519.pub"
 docker run -d --name "$APP" --hostname app --network "$NET" "$TARGET_IMAGE" >/dev/null
 docker exec -i "$APP" sh -c 'cat > /root/.ssh/authorized_keys && chmod 600 /root/.ssh/authorized_keys' < "$OUT/keys/id_ed25519.pub"
 note "kbx44-app: Ubuntu 24.04 with OpenSSH and Lynis 3.1.7. The controller logs in with a key made for this run."

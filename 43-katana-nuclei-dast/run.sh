@@ -18,8 +18,8 @@ trap cleanup EXIT
 shop() {  # shop vulnerable|fixed
   docker rm -f kbx43-shop >/dev/null 2>&1
   docker run -d --name kbx43-shop --network "$NET" -e VARIANT="$1" -v "$HERE/app.py:/app.py:ro" "$PY_IMAGE" python /app.py >/dev/null
-  sleep 2
   BASE="http://$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' kbx43-shop):8000"
+  for _ in $(seq 30); do curl -sf --noproxy '*' "$BASE/" >/dev/null && return; sleep 1; done
 }
 crawl() {  # crawl <name> [katana options...]
   HOME="$PD_HOME" timeout 120 katana -u "$BASE" -silent -nc -d 3 "${@:2}" </dev/null 2>/dev/null | sort > "$OUT/$1.txt"
