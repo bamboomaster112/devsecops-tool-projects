@@ -70,7 +70,7 @@ for a in st["predicate"]["attestations"]:
     if t == "command-run": print(f"  command-run  {' '.join(x['cmd'])}  (exit {x['exitcode']})")
     if t == "material":    print(f"  material     {len(x)} files hashed before the command ran")
     if t == "product":     print(f"  product      {', '.join(x)}")
-    if t == "git":         print(f"  git          commit {x['commithash'][:12]} on {x.get('branch')}, {len(x.get('status', {}))} paths not committed (untracked)")
+    if t == "git":         print(f"  git          commit {x['commithash'][:12]} on {x.get('branch')}, {len(x.get('status', {}))} paths that differ from the commit")
     if t == "environment": print(f"  environment  {x['os']}, user {x['username']}, {len(x['variables'])} variables")
 PY
 check "both attestations were written" test -s "$A/test.json" -a -s "$A/build.json"
