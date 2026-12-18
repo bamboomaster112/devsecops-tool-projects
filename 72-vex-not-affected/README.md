@@ -70,7 +70,7 @@ Reading `app.py` against each advisory:
 
 - One triage file used by two scanners, with the reasons shown in their reports.
 - A signed VEX attestation stored next to the image, and a scan that uses it only after verifying it.
-- About 8 minutes on the KodeBox, most of it the two scanners' databases and the image builds.
+- About 5 to 8 minutes on the KodeBox, most of it the two scanners' databases and the image builds.
 
 ## How this makes you safer
 
