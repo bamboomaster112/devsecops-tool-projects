@@ -109,7 +109,7 @@ check "fewer FAILs than before" test "$(b after --fails | grep -c .)" -lt "$(b b
 step "5. Put the cluster back"
 restore
 note "The original manifests are back, so the next projects start from kind's defaults."
-check "the API server answers after the restore" kubectl get --raw /readyz
+check "the API server answers after the restore" bash -c "kubectl get --raw /readyz >/dev/null"
 
 note "finished in $(( $(date +%s) - T0 ))s; before.json and after.json are in out/"
 summary "Project 58 - kube-bench"

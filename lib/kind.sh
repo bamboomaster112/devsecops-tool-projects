@@ -80,7 +80,7 @@ kind_up() {
     --kubeconfig "$KUBECONFIG" --wait 0s >/dev/null 2>"$KBX_KIND_HOME/create.err" || {
     echo "kind create cluster failed: see $KBX_KIND_HOME/create.err" >&2; return 1; }
   local calico="$KBX_KIND_HOME/calico-$KBX_CALICO_VERSION.yaml"
-  if ! echo "$KBX_CALICO_SHA256  $calico" | sha256sum -c --quiet 2>/dev/null; then
+  if ! echo "$KBX_CALICO_SHA256  $calico" | sha256sum -c --quiet >/dev/null 2>&1; then
     curl -fsSL -o "$calico" "https://raw.githubusercontent.com/projectcalico/calico/$KBX_CALICO_VERSION/manifests/calico.yaml"
     echo "$KBX_CALICO_SHA256  $calico" | sha256sum -c --quiet || { echo "calico.yaml checksum mismatch" >&2; return 1; }
   fi
