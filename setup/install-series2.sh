@@ -106,6 +106,9 @@ install_zip katana 1.9.0 \
 install_zip tflint 0.66.0 \
   https://github.com/terraform-linters/tflint/releases/download/v0.66.0/tflint_linux_amd64.zip \
   22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e
+install_zip tofu 1.13.12 \
+  https://github.com/opentofu/opentofu/releases/download/v1.13.12/tofu_1.13.12_linux_amd64.zip \
+  8b3aaaedb04ee0744419d9af85b19f86f7c2e9573c1624bb6cadd3d7ed4634db
 install_tgz trivy 0.77.0 \
   https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
   c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
