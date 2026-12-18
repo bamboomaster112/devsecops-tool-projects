@@ -185,6 +185,28 @@ install_bin linkerd edge-26.12.4 \
   https://github.com/linkerd/linkerd2/releases/download/edge-26.12.4/linkerd2-cli-edge-26.12.4-linux-amd64 \
   24a89a45fee2e5fd043e2c1fb4c4f0f5b82641452227035da71697aceac0ff1c
 
+# --- Falco k8saudit plugin and rules (project 70) ----------------------------------
+# falcoctl verifies the artifacts' signatures; then the SHA-256 of what was tested is checked too.
+K8SAUDIT_DIR="$HOME/.kbx/falco-plugins"
+K8SAUDIT_RULES_DIR="$HOME/.kbx/falco-rules/k8saudit-0.18.0"
+k8saudit_ok() {
+  echo "4c28b1bd3b12c5743d70d824055ed147cf3ab355c6d9b4b166959b3b28881acd  $K8SAUDIT_DIR/libk8saudit.so" | sha256sum -c --quiet >/dev/null 2>&1 &&
+  echo "4009cbf7301efa36425ee58e3d281a16b3f13055d78729beec036fd3238b78c5  $K8SAUDIT_DIR/libjson.so" | sha256sum -c --quiet >/dev/null 2>&1 &&
+  echo "fa53280e337db6edaeb44cf49fbd1be4349f3c48e3cd0017c2575097df901a1e  $K8SAUDIT_RULES_DIR/k8s_audit_rules.yaml" | sha256sum -c --quiet >/dev/null 2>&1
+}
+if k8saudit_ok; then
+  skip "Falco k8saudit plugin and rules" "0.18.0"
+else
+  log "Installing the Falco k8saudit plugin 0.18.0, json 0.7.4 and k8saudit-rules 0.18 (falcoctl verifies signatures)"
+  mkdir -p "$tmp/k8a/plugins" "$tmp/k8a/rules" "$K8SAUDIT_DIR" "$K8SAUDIT_RULES_DIR"
+  docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$tmp/k8a:/out" falcosecurity/falcoctl:0.14.3 artifact install \
+    k8saudit:0.18.0 json:0.7.4 k8saudit-rules:0.18 --plugins-dir=/out/plugins --rulesfiles-dir=/out/rules 2>&1 \
+    | grep -E 'verified|installed|ERROR' | sed 's/^/    /'
+  cp "$tmp/k8a/plugins/libk8saudit.so" "$tmp/k8a/plugins/libjson.so" "$K8SAUDIT_DIR/"
+  cp "$tmp/k8a/rules/k8s_audit_rules.yaml" "$K8SAUDIT_RULES_DIR/"
+  k8saudit_ok || { echo "k8saudit plugin or rules checksum mismatch: refusing to use them" >&2; exit 1; }
+fi
+
 # --- SCAP Security Guide content (project 53) ----------------------------------------
 # The release zip holds content for every product (213 MB); only the Ubuntu 24.04 data stream is kept.
 SSG_VERSION=0.1.83

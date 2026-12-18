@@ -1,0 +1,23 @@
+# Project 70: local additions to the upstream k8saudit rules.
+
+# 1. The kubelet reads the Secrets that its pods mount. That is how Kubernetes works, not an intrusion.
+- rule: K8s Secret Get Successfully
+  condition: and not ka.user.name startswith "system:node:"
+  override:
+    condition: append
+
+# 2. A service account token belongs to a pod. Used from an address outside the pod network, it was copied
+#    out of the cluster: the CI token on a laptop, or a token stolen from a compromised pod.
+#    The pod network here is 10.244.0.0/16. kube-system is left out because the control plane's own controllers run on the node's address.
+- rule: KBX Service Account Token Used Off The Pod Network
+  desc: A service account token was used from an address outside the pod network.
+  condition: >
+    kevt and ka.user.name startswith "system:serviceaccount:"
+    and not ka.user.name startswith "system:serviceaccount:kube-system:"
+    and not jevt.value[/sourceIPs/0] startswith "10.244."
+  output: >
+    Service account token used from outside the pod network
+    (user=%ka.user.name source=%jevt.value[/sourceIPs/0] verb=%ka.verb uri=%ka.uri resp=%ka.response.code agent=%ka.useragent)
+  priority: CRITICAL
+  source: k8s_audit
+  tags: [k8s, kbx, credential_access]
