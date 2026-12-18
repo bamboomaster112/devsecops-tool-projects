@@ -67,6 +67,11 @@ install_tgz bearer 2.1.3 \
   https://github.com/Bearer/bearer/releases/download/v2.1.3/bearer_2.1.3_linux_amd64.tar.gz \
   974d4ad7bb71bc578675684d444e345e8fbad91c85557aac035406ef5cc04c68
 
+# --- Secrets tools (labs 33 to 36) ------------------------------------------------
+install_tgz trufflehog 3.100.2 \
+  https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.2/trufflehog_3.100.2_linux_amd64.tar.gz \
+  95768c11ecada399e88df145e9ea00fee3a83f473a63498892b492b168b06ee6
+
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then
   echo "The Series 1 venv is missing: run ./setup/install-extras.sh first." >&2

@@ -1,0 +1,11 @@
+# A custom TruffleHog detector for the company's own API tokens (kbx_live_ + 24 characters).
+# TruffleHog checks each match with the token service; a 200 means the token still works.
+detectors:
+  - name: KbxInternalToken
+    keywords:
+      - kbx_live_
+    regex:
+      token: 'kbx_live_[a-z0-9]{24}'
+    verify:
+      - endpoint: http://127.0.0.1:8133/verify
+        unsafe: true   # plain HTTP is fine here: the verifier only listens on 127.0.0.1
