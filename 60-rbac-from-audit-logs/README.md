@@ -30,7 +30,7 @@
 ## Files
 
 - `reporter.yaml`: the ServiceAccount, its ConfigMap, the RoleBinding to `edit`, and the reporter Deployment (`curlimages/curl`, non-root, read-only root filesystem, every capability dropped). It calls the API with its own token.
-- `run.sh`: deploys the app with a fake database Secret generated for the run, reads the audit log on the kind node with `jq`, runs audit2rbac and rbac-tool, swaps the binding and checks the app afterwards. The audit events, the generated Role and both rbac-tool reports are saved in `out/`.
+- `run.sh`: deploys the app with a fake database Secret generated for the run, reads the audit log on the kind node with `jq` (skipping any line the API server is still writing), runs audit2rbac and rbac-tool, swaps the binding and checks the app afterwards. The audit events, the generated Role and both rbac-tool reports are saved in `out/`.
 
 ## Walkthrough
 
@@ -44,7 +44,7 @@ The reporter prints one line per round: `list pods: 200  get configmap: 200`. So
 
 ### Step 2: What the reporter actually did
 
-The cluster's audit policy (from `lib/kind.sh`) logs every request at `Metadata` level. The project filters the log for the reporter's username and the time since it started. In 27 seconds on the KodeBox: 10 events, 5 `list pods` and 5 `get configmaps/reporter-config`, all 200. Nothing else, ever.
+The cluster's audit policy (from `lib/kind.sh`) logs every request at `Metadata` level. The project filters the log for the reporter's username and the time since it started. In 32 seconds on the KodeBox: 12 events, 6 `list pods` and 6 `get configmaps/reporter-config`, all 200. Nothing else, ever.
 
 ### Step 3: audit2rbac writes the Role
 
@@ -75,7 +75,7 @@ rbac-tool's `who-can get secrets` lists every subject in the cluster that can re
 
 ## Results
 
-- A Role built from 27 seconds of real traffic, applied with no 403s afterwards.
+- A Role built from about 30 seconds of real traffic, applied with no 403s afterwards.
 - The reporter lost read access to Secrets and the ability to delete Deployments or create Pods.
 - The audit events, `reporter-least.yaml` and the rbac-tool reports in `out/`.
 

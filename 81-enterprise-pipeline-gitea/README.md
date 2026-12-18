@@ -51,7 +51,7 @@ The job builds the image through the host's Docker, starts it on the CI network 
 
 ### Step 2: Release 1.0
 
-The run fails after about 4 minutes. The gate table from the job log:
+The run fails after 3 to 4 minutes. The gate table from the job log:
 
 | Gate | Tool | Results | Blocking |
 |---|---|---|---|
@@ -87,7 +87,7 @@ The backlog for 1.0 has 74 results folded into 49 findings; for 1.1, 9 low-prior
 
 - One workflow with six gates and eight scanners, run twice on the KodeBox: 1.0 blocked by all six, 1.1 released.
 - A gate policy of eight lines in `ci/gates.py`, and a backlog for everything below the line.
-- About 20 minutes the first time (building the job image), about 8 minutes after that.
+- About 20 minutes the first time (building the job image), 6 to 8 minutes after that.
 
 ## How this makes you safer
 
