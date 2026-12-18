@@ -1,0 +1,17 @@
+# The same API calls with no_log: Ansible hides the arguments and result of each task, on screen and in the log.
+- name: Smoke-test the orders API
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Health check with Basic auth
+      ansible.builtin.command: >-
+        curl -sf -H "Authorization: Basic {{ ('orders:' ~ db_password) | b64encode }}" https://api.internal/health
+      changed_when: false
+      no_log: true
+      ignore_errors: true
+
+    - name: Tell the deploy tracker
+      ansible.builtin.command: "curl -sf -H 'X-Deploy-Token: {{ deploy_token }}' https://deploys.internal/done"
+      changed_when: false
+      no_log: true

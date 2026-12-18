@@ -1,0 +1,17 @@
+# Call the orders API after the deploy. Both calls fail in this lab on purpose (there is no API and no curl).
+# The first sends the vaulted password inside a Basic auth header; the second sends a deploy token that CI
+# passes in with -e from an environment variable, so it never went through Ansible Vault.
+- name: Smoke-test the orders API
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Health check with Basic auth
+      ansible.builtin.command: >-
+        curl -sf -H "Authorization: Basic {{ ('orders:' ~ db_password) | b64encode }}" https://api.internal/health
+      changed_when: false
+      ignore_errors: true
+
+    - name: Tell the deploy tracker
+      ansible.builtin.command: "curl -sf -H 'X-Deploy-Token: {{ deploy_token }}' https://deploys.internal/done"
+      changed_when: false

@@ -1,0 +1,10 @@
+# Check the database before a migration. The command fails in this lab on purpose (there is no database and
+# no psql), to show what a failing task prints when its arguments contain a vaulted password.
+- name: Check the database before the migration
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Connect to the orders database
+      ansible.builtin.command: "psql postgresql://orders:{{ db_password }}@db.internal:5432/orders -c 'select 1'"
+      changed_when: false
