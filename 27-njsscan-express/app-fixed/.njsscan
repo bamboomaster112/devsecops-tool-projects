@@ -1,0 +1,17 @@
+---
+# njsscan settings for this service (read with: njsscan -c .njsscan)
+nodejs-extensions:
+  - .js
+ignore-paths:
+  - node_modules
+  - files
+# Missing-controls rule we decided not to apply, with the reason:
+# anti_csrf_control: the session cookie is SameSite=strict and the only POST takes JSON,
+# so a cross-site form cannot reach it. csurf, the package this rule looks for, is deprecated.
+ignore-rules:
+  - anti_csrf_control
+# Report warnings and errors only. INFO entries here are advice for Helmet options that
+# helmet() already sets, or for obsolete headers (Expect-CT, Feature-Policy).
+severity-filter:
+  - WARNING
+  - ERROR

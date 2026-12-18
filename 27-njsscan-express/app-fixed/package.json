@@ -1,0 +1,15 @@
+{
+  "name": "kbx-ci-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small CI dashboard: checks repositories, serves build reports, issues API tokens",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "4.21.2",
+    "express-rate-limit": "8.7.6",
+    "express-session": "1.18.1",
+    "helmet": "9.0.0",
+    "jsonwebtoken": "9.0.2"
+  }
+}
