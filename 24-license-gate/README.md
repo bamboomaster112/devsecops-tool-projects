@@ -85,4 +85,4 @@ Each finding gets a recorded decision. PyMuPDF becomes pypdf (BSD-3-Clause), htm
 - [pip-licenses](https://pypi.org/project/pip-licenses/) and [license-checker](https://www.npmjs.com/package/license-checker).
 - [GNU Affero General Public License v3](https://www.gnu.org/licenses/agpl-3.0.html).
 - [TinyMCE 7.0 release notes](https://www.tiny.cloud/docs/tinymce/7/7.0-release-notes/) and [TinyMCE 6 open source end of life](https://github.com/tinymce/tinymce/discussions/9609).
-- [HugeRTE](https://github.com/hugerte/hugerte) and [PyMuPDF licensing](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright).
+- [HugeRTE](https://github.com/hugerte/hugerte) and [PyMuPDF](https://github.com/pymupdf/pymupdf) (AGPL-3.0 or a commercial license from Artifex).

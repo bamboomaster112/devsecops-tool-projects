@@ -23,6 +23,8 @@ banner() {  # banner "<project title>" "<one-line idea>"
 # the step on a clean screen, so you can read (or screenshot) one step at a time.
 guided() { [[ -n "${KBX_PAUSE:-}" && -t 0 && -t 1 ]]; }
 page() {  # guided mode only: wait for Enter, then clear the screen
+  # KBX_SCREENS=1 (used by setup/record-screens.sh): mark the page break in the output instead of waiting
+  if [[ -n "${KBX_SCREENS:-}" ]]; then printf '\n@@KBX-PAGE@@\n'; return; fi
   if guided; then
     read -r -p "${C_DIM}-- press Enter to continue --${C_OFF}" _
     clear
