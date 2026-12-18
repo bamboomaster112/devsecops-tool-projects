@@ -31,9 +31,10 @@ pod_of() {  # the running pod of a deployment, not one that is still terminating
     jq -r '[.items[] | select(.metadata.deletionTimestamp == null and .status.phase == "Running")][0].metadata.name'
 }
 sniff_start() {  # sniff_start <name> <seconds>: tcpdump on the orders pod's eth0, in an ephemeral container
+  # Port 4143 too: a meshed client's proxy may connect straight to the server proxy's inbound port.
   local pod; pod=$(pod_of orders)
   kubectl -n "$NS" debug "$pod" --image="$IMG" --image-pull-policy=IfNotPresent --profile=netadmin -c "$1" \
-    -- timeout "$2" tcpdump -i eth0 -p -nn -l -A -s0 'tcp port 8080' >/dev/null 2>&1
+    -- timeout "$2" tcpdump -i eth0 -p -nn -l -A -s0 'tcp port 8080 or tcp port 4143' >/dev/null 2>&1
   for _ in $(seq 30); do
     [ -n "$(kubectl -n "$NS" get pod "$pod" -o jsonpath="{.status.ephemeralContainerStatuses[?(@.name==\"$1\")].state.running}")" ] && break
     sleep 1
@@ -101,12 +102,13 @@ check "linkerd check passes" grep -q "Status check results are" "$OUT/check.txt"
 step "3. Mesh the namespace: one annotation, a restart, no code changes"
 kubectl annotate namespace "$NS" linkerd.io/inject=enabled --overwrite >/dev/null
 kubectl -n "$NS" rollout restart deploy/orders deploy/web deploy/intruder >/dev/null
-rollout_all; sleep 6
+rollout_all
 note "kubectl annotate namespace $NS linkerd.io/inject=enabled; kubectl rollout restart"
 kubectl -n "$NS" get pods --field-selector=status.phase=Running \
   -o custom-columns=POD:.metadata.name,SIDECAR:.spec.initContainers[*].name,CONTAINERS:.spec.containers[*].name | sed 's/^/      /'
 note "The proxy runs as a native sidecar (an init container that keeps running); linkerd-init set up iptables to route through it."
-W=$(web_last)
+# The new web pod's first calls can fail while its proxy learns about orders: wait up to a minute for a 200.
+for _ in $(seq 30); do W=$(web_last); grep -q ' 200 ' <<<"$W" && break; sleep 2; done
 note "web: $W"
 check "web still gets 200 from orders" grep -q ' 200 ' <<<"$W"
 
