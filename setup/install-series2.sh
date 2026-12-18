@@ -128,6 +128,22 @@ else
   chmod 0755 "$TFLINT_AWS_DIR/tflint-ruleset-aws"
 fi
 
+# --- SCAP Security Guide content (project 53) ----------------------------------------
+# The release zip holds content for every product (213 MB); only the Ubuntu 24.04 data stream is kept.
+SSG_VERSION=0.1.83
+SSG_DIR="$HOME/.kbx/ssg/$SSG_VERSION"
+if [[ -f "$SSG_DIR/ssg-ubuntu2404-ds.xml" ]]; then
+  skip "SCAP Security Guide" "$SSG_VERSION"
+else
+  log "Installing SCAP Security Guide $SSG_VERSION (Ubuntu 24.04 data stream)"
+  curl -fsSL -o "$tmp/ssg.zip" "https://github.com/ComplianceAsCode/content/releases/download/v$SSG_VERSION/scap-security-guide-$SSG_VERSION.zip"
+  echo "3e21457ece7c922204e30c4f03306b7c6d9db1dd1f616335927f3b366e217f80c7ef96ca143c6683883c7837fa9f9ce96983840c7fc229ad943614468739c5b1  $tmp/ssg.zip" | sha512sum -c --quiet
+  mkdir -p "$SSG_DIR"
+  python3 -c 'import sys, zipfile; d = zipfile.ZipFile(sys.argv[1]).read("scap-security-guide-%s/ssg-ubuntu2404-ds.xml" % sys.argv[3]); open(sys.argv[2], "wb").write(d)' \
+    "$tmp/ssg.zip" "$SSG_DIR/ssg-ubuntu2404-ds.xml" "$SSG_VERSION"
+  rm -f "$tmp/ssg.zip"
+fi
+
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then
   echo "The Series 1 venv is missing: run ./setup/install-extras.sh first." >&2

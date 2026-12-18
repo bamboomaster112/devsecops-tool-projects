@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tailoring: a profile that extends the SSG CIS Level 1 Server profile for this image. Each change
+     carries its reason, so the exception is reviewed with the code instead of being lost in a ticket. -->
+<xccdf:Tailoring xmlns:xccdf="http://checklists.nist.gov/xccdf/1.2" id="xccdf_kbx53_tailoring_web">
+  <xccdf:benchmark href="ssg-ubuntu2404-ds.xml"/>
+  <xccdf:version time="2026-12-18T00:00:00">1</xccdf:version>
+  <xccdf:Profile id="xccdf_kbx53_profile_cis_level1_server_web" extends="xccdf_org.ssgproject.content_profile_cis_level1_server">
+    <xccdf:title>CIS Ubuntu 24.04 Level 1 Server, tailored for the web image</xccdf:title>
+    <xccdf:description>Apache is the purpose of this image. CIS asks to remove a server package unless it is
+      required; it is required here. Reviewed in SEC-553.</xccdf:description>
+    <xccdf:select idref="xccdf_org.ssgproject.content_rule_package_httpd_removed" selected="false"/>
+  </xccdf:Profile>
+</xccdf:Tailoring>
