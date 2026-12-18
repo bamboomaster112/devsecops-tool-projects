@@ -92,7 +92,9 @@ sed 's|key: kbx68/db|key: kbx68-admin/db|; s|name: db-creds$|name: admin-creds|'
 sleep 12
 MSG=$(kubectl -n "$NS" get externalsecret admin-creds -o jsonpath='{.status.conditions[0].message}' 2>/dev/null)
 note "An ExternalSecret for secret/kbx68-admin/db through the same store: $MSG"
-kubectl -n "$NS" get events --field-selector involvedObject.name=admin-creds -o jsonpath='{.items[-1:].message}' 2>/dev/null | cut -c1-160 | sed 's/^/      /'; echo
+DENIED=$(kubectl -n external-secrets logs deploy/external-secrets --tail=400 2>/dev/null | grep 'admin-creds' |
+  grep -o 'URL: GET [^ ]*kbx68-admin/db.\{0,40\}Code: 403' | head -1 | sed 's/\\n/ /g')
+[ -n "$DENIED" ] && note "OpenBao's answer, from ESO's log: $DENIED, permission denied"
 check "no Secret was created for the admin path" bash -c "! kubectl -n $NS get secret admin-creds >/dev/null 2>&1"
 
 note "finished in $(( $(date +%s) - T0 ))s; OpenBao, ESO and both namespaces are removed at the end"
