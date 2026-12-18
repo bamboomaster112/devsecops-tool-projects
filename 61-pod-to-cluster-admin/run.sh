@@ -35,7 +35,7 @@ step "0. The cluster and the web app"
 kind_up
 for image in alpine:3.22 registry.k8s.io/kubectl:v1.37.4; do docker image inspect "$image" >/dev/null 2>&1 || quiet docker pull "$image"; done
 docker image inspect kbx61-webapp:1 >/dev/null 2>&1 || quiet docker build -t kbx61-webapp:1 -f "$HERE/webapp.Dockerfile" "$HERE"
-quiet kind load docker-image kbx61-webapp:1 alpine:3.22 --name "$KBX_CLUSTER"
+kind_load kbx61-webapp:1 alpine:3.22
 kubectl create namespace "$NS" >/dev/null 2>&1
 kubectl apply -f "$HERE/webapp.yaml" >/dev/null
 kubectl -n "$NS" rollout status deploy/webapp --timeout=180s >/dev/null

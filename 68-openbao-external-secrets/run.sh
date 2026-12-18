@@ -33,7 +33,7 @@ fact "ESO logs in to OpenBao with a short-lived token for its own service accoun
 step "0. OpenBao, External Secrets Operator and the app's namespace"
 kind_up
 docker image inspect alpine:3.22 >/dev/null 2>&1 || quiet docker pull alpine:3.22
-quiet kind load docker-image alpine:3.22 --name "$KBX_CLUSTER"
+kind_load alpine:3.22
 kubectl create namespace "$BAO_NS" >/dev/null 2>&1; kubectl create namespace "$NS" >/dev/null 2>&1
 ROOT="kbx68-root-$(rand_alnum 20)"
 kubectl -n "$BAO_NS" create secret generic bao-root --from-literal=token="$ROOT" >/dev/null

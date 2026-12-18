@@ -39,7 +39,7 @@ done
 docker image inspect "$FALCO_IMAGE" >/dev/null 2>&1 || quiet docker pull "$FALCO_IMAGE"
 kind_up
 docker image inspect alpine:3.22 >/dev/null 2>&1 || quiet docker pull alpine:3.22
-quiet kind load docker-image alpine:3.22 --name "$KBX_CLUSTER"
+kind_load alpine:3.22
 START=$(date -u +%Y-%m-%dT%H:%M:%S)
 note "Audit window opens at $START UTC. The API server writes Metadata-level events to $(kind_audit_log)."
 kubectl create namespace "$NS" >/dev/null

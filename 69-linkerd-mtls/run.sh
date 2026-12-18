@@ -52,7 +52,7 @@ step "0. Two services that talk in plain HTTP"
 kind_up
 TOKEN="kbx69-$(rand_alnum 24)"
 quiet docker build -q -t "$IMG" -f "$HERE/tools.Dockerfile" "$HERE"
-quiet kind load docker-image "$IMG" --name "$KBX_CLUSTER"
+kind_load "$IMG"
 kubectl create namespace "$NS" >/dev/null 2>&1; kubectl create namespace "$NS_OUT" >/dev/null 2>&1
 kubectl -n "$NS" create secret generic web-token --from-literal=token="$TOKEN" >/dev/null
 kubectl apply -f "$HERE/app.yaml" >/dev/null

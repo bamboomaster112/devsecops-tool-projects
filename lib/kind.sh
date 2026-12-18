@@ -2,6 +2,7 @@
 # Shared kind cluster for the Kubernetes projects (58 to 70, 82). Source after lib/common.sh.
 #   kind_up        create the cluster "kbx2" if it is not running: one node, Calico, API server audit log
 #   kind_audit_log the path of the audit log on this host
+#   kind_load      copy local images into the node
 # The cluster stays up between projects (creating it takes a few minutes); each project uses its own namespaces
 # and removes what it installed. Remove the cluster with: kind delete cluster --name kbx2
 KBX_CLUSTER="kbx2"
@@ -90,4 +91,15 @@ kind_up() {
   kubectl -n kube-system rollout status daemonset/calico-node --timeout=600s >/dev/null
   kubectl wait --for=condition=Ready nodes --all --timeout=300s >/dev/null
   kubectl -n kube-system rollout status deployment/coredns --timeout=300s >/dev/null
+}
+
+kind_load() {  # kind_load <image>...: copy local images into the node's containerd
+  # `kind load docker-image` imports with --all-platforms, which fails for a pulled multi-platform image when
+  # Docker keeps images in its containerd store (only linux/amd64 is on disk). Save that one platform instead.
+  local img
+  for img in "$@"; do
+    docker save --platform linux/amd64 "$img" |
+      docker exec -i "$KBX_CLUSTER-control-plane" ctr --namespace=k8s.io images import --digests --snapshotter=overlayfs - >/dev/null ||
+      { echo "could not load $img into the kind node" >&2; return 1; }
+  done
 }

@@ -33,7 +33,7 @@ fact "NetworkPolicies are enforced by the network plugin: the cluster's CNI here
 step "0. The cluster, the database and three clients"
 kind_up
 docker image inspect alpine:3.22 >/dev/null 2>&1 || quiet docker pull alpine:3.22
-quiet kind load docker-image alpine:3.22 --name "$KBX_CLUSTER"
+kind_load alpine:3.22
 kubectl apply -f "$HERE/app.yaml" >/dev/null
 kubectl -n kbx63 wait --for=condition=Ready pod --all --timeout=180s >/dev/null
 kubectl -n kbx63-sandbox wait --for=condition=Ready pod --all --timeout=180s >/dev/null
