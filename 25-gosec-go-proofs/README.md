@@ -79,7 +79,7 @@ The same four tests run against `fixed/` and all four are blocked: the quote is 
 ## Try this next
 
 1. Move the `Sprintf` in `vulnerable/store.go` into a variable and run gosec again: G201 appears.
-2. Run `gosec -fmt=sarif -out=gosec.sarif ./...` and load the SARIF file into the lab 66 backlog later in this series.
+2. Run `gosec -fmt=sarif -out=gosec.sarif ./...` and load the SARIF file into the lab 78 backlog later in this series.
 3. Add a sixth proof for `G402`: start an HTTPS server with a self-signed certificate and show the vulnerable client accepts it.
 
 ## Sources
