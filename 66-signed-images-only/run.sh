@@ -55,7 +55,7 @@ step "1. Build, push and sign"
 SIGNED=$(build signed 1.0.0); UNSIGNED=$(build unsigned 1.0.1)
 export COSIGN_PASSWORD; COSIGN_PASSWORD="$(rand_alnum 24)"
 (cd "$OUT" && cosign generate-key-pair >/dev/null 2>&1)
-cosign sign --yes --key "$OUT/cosign.key" --tlog-upload=false "$PUSH/kbx66/app@$SIGNED" >"$OUT/sign.log" 2>&1
+cosign sign --yes --key "$OUT/cosign.key" --use-signing-config=false --tlog-upload=false "$PUSH/kbx66/app@$SIGNED" >"$OUT/sign.log" 2>&1
 note "kbx66/app:signed   $SIGNED  signed with out/cosign.key (no transparency log upload: a private lab key)"
 note "kbx66/app:unsigned $UNSIGNED"
 note "The signature is a tag in the same repository: $(curl -fs "http://$PUSH/v2/kbx66/app/tags/list" | jq -r '.tags | map(select(endswith(".sig"))) | .[]')"
