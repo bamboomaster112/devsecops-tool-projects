@@ -23,8 +23,10 @@ wait_healthy() {
   done; return 1
 }
 audit() {  # audit <report> [auditor options]: the CIS profile, nine controls, JSON report in out/
-  # The auditor runs hardened too: read-only, no capabilities, limits. It still needs the Docker socket.
-  docker run --rm --name kbx51-auditor --read-only --tmpfs /tmp --tmpfs /root --memory 512m --cpu-shares 512 \
+  # The auditor runs hardened too: as your user (plus the socket's group), read-only, no capabilities, limits.
+  # It still needs the Docker socket, which is why docker-5.31 finds it.
+  docker run --rm --name kbx51-auditor --user "$(id -u):$(id -g)" --group-add "$(stat -c %g /var/run/docker.sock)" \
+    -e HOME=/tmp --read-only --tmpfs /tmp --memory 512m --cpu-shares 512 \
     --security-opt no-new-privileges --cap-drop ALL -v /var/run/docker.sock:/var/run/docker.sock \
     -v "$OUT/profile:/profile" -v "$HERE/waivers.yml:/waivers.yml:ro" -v "$OUT:/out" "$AUDITOR_IMAGE" \
     exec /profile --controls "${CONTROLS[@]}" --reporter "json:/out/$1.json" --no-color "${@:2}" >/dev/null 2>&1

@@ -39,7 +39,7 @@
 
 The orders app was deployed in 2021 with `--privileged` and nothing else. The hardened app runs with a read-only root filesystem (with `tmpfs` for the few paths nginx writes to), all capabilities dropped except four, `no-new-privileges`, memory, CPU and PID limits, and a health check.
 
-The auditor needs the Docker socket to inspect the other containers, so it is a running container while it works and the profile audits it too. It runs hardened as well: read-only, no capabilities, limits.
+The auditor needs the Docker socket to inspect the other containers, so it is a running container while it works and the profile audits it too. It runs hardened as well: as your own user plus the socket's group, read-only, no capabilities, limits.
 
 ### Step 1: The first audit
 
