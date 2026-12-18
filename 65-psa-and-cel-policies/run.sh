@@ -27,7 +27,7 @@ fact "ValidatingAdmissionPolicy is GA since Kubernetes 1.30: rules in CEL, evalu
 
 step "0. The cluster and a namespace"
 kind_up
-kubectl create namespace "$NS" >/dev/null 2>&1
+kubectl create namespace "$NS" >/dev/null 2>&1; kind_wait_sa "$NS"
 note "Pod Security levels: privileged (no limits), baseline (blocks known privilege escalations), restricted (hardened)."
 check "the namespace exists" kubectl get namespace "$NS"
 

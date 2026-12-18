@@ -3,6 +3,7 @@
 #   kind_up        create the cluster "kbx2" if it is not running: one node, Calico, API server audit log
 #   kind_audit_log the path of the audit log on this host
 #   kind_load      copy local images into the node
+#   kind_wait_sa   wait for a new namespace's default service account (bare pods fail without it)
 # The cluster stays up between projects (creating it takes a few minutes); each project uses its own namespaces
 # and removes what it installed. Remove the cluster with: kind delete cluster --name kbx2
 KBX_CLUSTER="kbx2"
@@ -101,5 +102,12 @@ kind_load() {  # kind_load <image>...: copy local images into the node's contain
     docker save --platform linux/amd64 "$img" |
       docker exec -i "$KBX_CLUSTER-control-plane" ctr --namespace=k8s.io images import --digests --snapshotter=overlayfs - >/dev/null ||
       { echo "could not load $img into the kind node" >&2; return 1; }
+  done
+}
+
+kind_wait_sa() {  # kind_wait_sa <namespace>...: wait until each new namespace has its default service account
+  local ns
+  for ns in "$@"; do
+    for _ in $(seq 30); do kubectl -n "$ns" get serviceaccount default >/dev/null 2>&1 && break; sleep 1; done
   done
 }
