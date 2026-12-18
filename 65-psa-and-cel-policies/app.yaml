@@ -1,0 +1,16 @@
+# The team's Deployment as written today: nothing wrong with it, as far as they know.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shop}
+  template:
+    metadata:
+      labels: {app: shop}
+    spec:
+      containers:
+        - name: shop
+          image: registry.k8s.io/pause:3.10

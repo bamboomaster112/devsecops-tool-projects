@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug-node
+spec:
+  hostPID: true
+  containers:
+    - name: debug
+      image: registry.k8s.io/pause:3.10
+      securityContext: {privileged: true}
