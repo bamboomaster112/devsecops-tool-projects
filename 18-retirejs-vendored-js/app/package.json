@@ -1,0 +1,10 @@
+{
+  "name": "kbx-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small shop front: npm manages the server, the browser code was copied in by hand.",
+  "dependencies": {
+    "express": "4.17.1",
+    "lodash": "4.17.15"
+  }
+}

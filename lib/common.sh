@@ -88,6 +88,23 @@ ensure_ci_image() {
   docker build -q -t "$KBX_CI_IMAGE" "$KBX_ROOT/lib/ci-image" >/dev/null
 }
 
+# Tool containers run as the current user, so files they write in out/ stay removable.
+# KBX_DOCKER_EXTRA adds `docker run` flags; it is empty on the KodeBox and only needed on a
+# network that forces a proxy (for example "--network host -e HTTPS_PROXY=...").
+read -ra KBX_DOCKER_EXTRA_ARGS <<< "${KBX_DOCKER_EXTRA:-}"
+in_container() {  # in_container <image> <command...>   (runs in the current directory)
+  local image="$1"; shift
+  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp "${KBX_DOCKER_EXTRA_ARGS[@]}" \
+    -v "$PWD:/w" -w /w "$image" "$@"
+}
+in_node() {  # in_node <command...>: Node and npm from the job image (KBX_NODE_ON_HOST=1: this machine's)
+  if [[ -n "${KBX_NODE_ON_HOST:-}" ]]; then
+    env npm_config_update_notifier=false npm_config_fund=false "$@"
+  else
+    in_container "$KBX_CI_IMAGE" env npm_config_update_notifier=false npm_config_fund=false "$@"
+  fi
+}
+
 summary() {  # summary "<project name>"  -> prints the tally, returns non-zero on any FAIL
   local color="$C_GREEN"
   (( KBX_FAIL > 0 )) && color="$C_RED"
