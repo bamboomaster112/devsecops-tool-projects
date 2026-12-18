@@ -34,6 +34,10 @@ note "Tools: syft $(syft version 2>/dev/null | awk '/^Version:/ {print $2}'), gr
 check "all five images were built" bash -c "for t in ${IMAGES[*]}; do docker image inspect kbx56:\$t >/dev/null || exit 1; done"
 
 step "1. Packages and CVEs"
+# Grype's database is about 4 GB on disk. Use the one already here if it is less than 4 days old (Grype refuses
+# one older than 5), so a run does not download a fresh copy every day.
+BUILT=$(grype db status 2>/dev/null | awk '/^Built:/ {print $2}')
+if [ -n "$BUILT" ] && [ $(( ($(date +%s) - $(date -d "$BUILT" +%s)) / 86400 )) -lt 4 ]; then export GRYPE_DB_AUTO_UPDATE=false; fi
 for t in "${IMAGES[@]}"; do
   syft -q "docker:kbx56:$t" -o json > "$OUT/sbom-$t.json" 2>/dev/null
   grype -q "sbom:$OUT/sbom-$t.json" -o json > "$OUT/vulns-$t.json" 2>"$OUT/grype-$t.err"
