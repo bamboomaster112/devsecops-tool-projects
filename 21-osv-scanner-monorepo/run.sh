@@ -7,7 +7,7 @@ source "$HERE/../lib/common.sh"
 need docker jq curl osv-scanner
 OUT="$(out_dir "$HERE")"
 OSV="$(command -v osv-scanner)"
-GO_IMAGE="golang:1.25-bookworm"
+GO_IMAGE="golang:1.27-bookworm"   # the same Go image as lab 25
 mkdir -p "$HOME/.kbx/cache/go"
 T0=$(date +%s)
 ensure_ci_image

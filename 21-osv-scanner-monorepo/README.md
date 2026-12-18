@@ -35,7 +35,7 @@
 - `app/legacy/Gemfile` and `Gemfile.lock`: Ruby legacy API (Sinatra, Rack, Puma).
 - `app/web/package.json` and `package-lock.json`: Node.js storefront (Express, axios, jsonwebtoken, lodash, mocha).
 - `app/worker/main.go`, `go.mod` and `go.sum`: Go worker (gin, golang.org/x/net, dgrijalva/jwt-go).
-- `run.sh`: the seven steps. OSV-Scanner is installed by `setup/install-series2.sh` and runs inside a Go image (for call analysis) or the lab's Node image (for the npm fix). The repository is copied to `out/app`, so the fixes never touch the originals.
+- `run.sh`: the seven steps. OSV-Scanner is installed by `setup/install-series2.sh` and runs inside the Go 1.27 image (for call analysis) or the lab's Node image (for the npm fix). The repository is copied to `out/app`, so the fixes never touch the originals.
 
 ## Walkthrough
 
