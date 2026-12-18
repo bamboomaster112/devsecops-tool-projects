@@ -179,6 +179,12 @@ install_tgz age-keygen 1.4.0 \
   https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz \
   63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd age/age-keygen
 
+# --- Service mesh (project 69) -------------------------------------------------------
+# Linkerd publishes the edge CLI without a checksum file: this is the SHA-256 of the edge-26.12.4 asset.
+install_bin linkerd edge-26.12.4 \
+  https://github.com/linkerd/linkerd2/releases/download/edge-26.12.4/linkerd2-cli-edge-26.12.4-linux-amd64 \
+  24a89a45fee2e5fd043e2c1fb4c4f0f5b82641452227035da71697aceac0ff1c
+
 # --- SCAP Security Guide content (project 53) ----------------------------------------
 # The release zip holds content for every product (213 MB); only the Ubuntu 24.04 data stream is kept.
 SSG_VERSION=0.1.83

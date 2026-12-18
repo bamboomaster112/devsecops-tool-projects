@@ -1,0 +1,29 @@
+# Only the web service account may call orders on port 8080, and only over mesh mTLS.
+apiVersion: policy.linkerd.io/v1beta3
+kind: Server
+metadata: {name: orders-http, namespace: kbx69}
+spec:
+  podSelector: {matchLabels: {app: orders}}
+  port: http
+  proxyProtocol: HTTP/1
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: MeshTLSAuthentication
+metadata: {name: web-only, namespace: kbx69}
+spec:
+  identityRefs:
+  - kind: ServiceAccount
+    name: web
+---
+apiVersion: policy.linkerd.io/v1alpha1
+kind: AuthorizationPolicy
+metadata: {name: orders-from-web, namespace: kbx69}
+spec:
+  targetRef:
+    group: policy.linkerd.io
+    kind: Server
+    name: orders-http
+  requiredAuthenticationRefs:
+  - group: policy.linkerd.io
+    kind: MeshTLSAuthentication
+    name: web-only
