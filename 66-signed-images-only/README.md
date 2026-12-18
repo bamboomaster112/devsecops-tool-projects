@@ -78,7 +78,7 @@ Someone pushes the unsigned build under the `signed` tag. The tag now points to 
 
 - The signed image runs, pinned to its verified digest.
 - The unsigned image and the moved tag are both denied at admission.
-- About 90 seconds once the cluster is up, most of it the Helm install.
+- One to two minutes once the cluster is up, most of it the Helm install.
 
 ## How this makes you safer
 
