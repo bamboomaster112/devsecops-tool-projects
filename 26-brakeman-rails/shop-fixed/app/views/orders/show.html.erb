@@ -1,0 +1,4 @@
+<h1>Order <%= @order.id %></h1>
+<p>Status: <%= @order.status %></p>
+<div class="note"><%= simple_format(@order.note) %></div>
+<p><%= link_to "Customer website", @order.safe_customer_url if @order.safe_customer_url %></p>
