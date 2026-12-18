@@ -1,0 +1,12 @@
+{
+  "name": "kbx-notify",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Sends order notifications to a webhook",
+  "main": "src/notify.js",
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "lodash": "4.17.15",
+    "node-fetch": "2.6.0"
+  }
+}

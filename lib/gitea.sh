@@ -69,7 +69,7 @@ gitea_up() {
       -e GITEA_RUNNER_NAME=kbx-runner \
       -e GITEA_RUNNER_LABELS="kbx:docker://$KBX_CI_IMAGE" \
       -e CONFIG_FILE=/config.yaml \
-      -v "$KBX_ROOT/lib/gitea-runner.yaml:/config.yaml:ro" \
+      -v "${KBX_RUNNER_CONFIG:-$KBX_ROOT/lib/gitea-runner.yaml}:/config.yaml:ro" \
       -v /var/run/docker.sock:/var/run/docker.sock \
       "${ca_args[@]}" "$RUNNER_IMAGE" >/dev/null
   fi

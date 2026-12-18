@@ -1,0 +1,14 @@
+name: ci
+on: [push]
+
+jobs:
+  audit-and-test:
+    runs-on: kbx
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - name: Install exactly what the lockfile says
+        run: npm ci --no-audit --no-fund
+      - name: Fail on high or critical advisories
+        run: npm audit --audit-level=high
+      - name: Unit tests
+        run: npm test
