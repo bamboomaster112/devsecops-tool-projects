@@ -1,0 +1,40 @@
+# The template for our own bug: the debug endpoint returns the service's config, SECRET_KEY included.
+# All three matchers must agree, so a page that answers 200 to every path does not match.
+id: kbx-debug-config-exposed
+
+info:
+  name: Debug config endpoint exposes SECRET_KEY
+  author: kbx
+  severity: high
+  description: |
+    /internal/debug/config returns the service configuration, including SECRET_KEY and the database URL.
+    Found in the 2026-11 pentest (SEC-402); this template keeps checking every service for it.
+  remediation: Remove the debug route from production builds.
+  tags: kbx,exposure,debug,config
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/internal/debug/config"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        part: header
+        words:
+          - "application/json"
+      - type: word
+        part: body
+        condition: and
+        words:
+          - '"SECRET_KEY"'
+          - '"debug": true'
+
+    extractors:
+      - type: json
+        name: service-version
+        json:
+          - '.service + " " + .version'

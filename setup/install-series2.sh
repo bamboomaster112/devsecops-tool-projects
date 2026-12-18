@@ -67,6 +67,20 @@ install_tgz bearer 2.1.3 \
   https://github.com/Bearer/bearer/releases/download/v2.1.3/bearer_2.1.3_linux_amd64.tar.gz \
   974d4ad7bb71bc578675684d444e345e8fbad91c85557aac035406ef5cc04c68
 
+# install_zip <command> <version> <zip url> <sha256>: a release that is a zip with the binary at its top level
+install_zip() {
+  local cmd="$1" version="$2" url="$3" sha="$4"
+  if [[ -x "$BIN/$cmd" && -f "$BIN/.$cmd.version" && "$(cat "$BIN/.$cmd.version")" == "$version" ]]; then
+    skip "$cmd" "$version"; return
+  fi
+  log "Installing $cmd $version"
+  curl -fsSL -o "$tmp/$cmd.zip" "$url"
+  echo "$sha  $tmp/$cmd.zip" | sha256sum -c --quiet
+  python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extract(sys.argv[2], sys.argv[3])' "$tmp/$cmd.zip" "$cmd" "$tmp"
+  install -m 0755 "$tmp/$cmd" "$BIN/$cmd"
+  echo "$version" > "$BIN/.$cmd.version"
+}
+
 # --- Secrets tools (labs 33 to 36) ------------------------------------------------
 install_tgz trufflehog 3.100.2 \
   https://github.com/trufflesecurity/trufflehog/releases/download/v3.100.2/trufflehog_3.100.2_linux_amd64.tar.gz \
@@ -78,6 +92,15 @@ install_bin talisman 1.37.0 \
 install_tgz kingfisher 2.23.0 \
   https://github.com/mongodb/kingfisher/releases/download/v2.23.0/kingfisher-linux-x64.tgz \
   88cdd642b62d5a324b05bbdf0f66826c59a8eb2e6054bf5b6c3fa5da32652e0e
+
+# --- DAST tools (labs 42 and 43) -----------------------------------------------------
+install_zip nuclei 3.11.1 \
+  https://github.com/projectdiscovery/nuclei/releases/download/v3.11.1/nuclei_3.11.1_linux_amd64.zip \
+  ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6
+# Katana publishes no checksum file for v1.9.0: this is the SHA-256 of the archive when it was pinned.
+install_zip katana 1.9.0 \
+  https://github.com/projectdiscovery/katana/releases/download/v1.9.0/katana_1.9.0_linux_amd64.zip \
+  143281b738bfc745469447930529c085ac84122cf5c94ed25ed54542f1a8f59f
 
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then

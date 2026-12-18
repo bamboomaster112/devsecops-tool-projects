@@ -1,0 +1,17 @@
+# A first try: "the debug endpoint answers 200". Short, and wrong on any site that answers 200 to everything.
+id: naive-debug-endpoint
+
+info:
+  name: Debug endpoint answers (naive)
+  author: kbx
+  severity: high
+  tags: kbx,debug
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/internal/debug/config"
+    matchers:
+      - type: status
+        status:
+          - 200
