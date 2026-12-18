@@ -131,6 +131,18 @@ else
   chmod 0755 "$TFLINT_AWS_DIR/tflint-ruleset-aws"
 fi
 
+# --- Kubernetes tools (projects 58 to 70, 82) ---------------------------------------
+# kind v0.33.0's default node image is kindest/node:v1.37.0, so kubectl is pinned to the same minor version.
+install_bin kind 0.33.0 \
+  https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64 \
+  aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+install_bin kubectl 1.37.4 \
+  https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl \
+  dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8
+install_tgz helm 4.3.3 \
+  https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz \
+  6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656 linux-amd64/helm
+
 # --- SCAP Security Guide content (project 53) ----------------------------------------
 # The release zip holds content for every product (213 MB); only the Ubuntu 24.04 data stream is kept.
 SSG_VERSION=0.1.83
