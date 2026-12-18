@@ -24,5 +24,5 @@ spec:
       matchLabels: {kbx64-policy: "on"}
   parameters:
     labels:
-      - {key: owner, allowedRegex: "^[a-z]+@kbx\\.example$"}
+      - {key: owner, allowedRegex: "^[a-z]+\\.[a-z]+$"}
       - {key: team, allowedRegex: "^(payments|search|platform)$"}

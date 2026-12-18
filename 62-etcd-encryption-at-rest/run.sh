@@ -59,6 +59,8 @@ step "1. Read it straight from etcd"
 etcd_get "$NS" db-creds > "$OUT/etcd-before.txt"
 note "etcdctl get /registry/secrets/$NS/db-creds, printable characters:"
 cut -c1-110 "$OUT/etcd-before.txt" | head -3 | sed 's/^/      /'
+note "and further down, the data field:"
+grep -o ".\{0,30\}$PASSWORD.\{0,12\}" "$OUT/etcd-before.txt" | head -1 | sed 's/^/      /'
 note "The password is there as typed. Anyone with etcd's client certificate, a backup of etcd, or a copy of its disk has it."
 check "the password is readable in etcd" grep -q "$PASSWORD" "$OUT/etcd-before.txt"
 
@@ -88,7 +90,7 @@ etcd_get "$NS" db-creds > "$OUT/etcd-encrypted.txt"
 note "After kubectl get secrets -A -o json | kubectl replace -f - (every Secret rewritten through the API server):"
 cut -c1-110 "$OUT/etcd-encrypted.txt" | head -2 | sed 's/^/      /'
 kubectl -n "$NS" create secret generic api-key --from-literal=key="kbx62-$(rand_alnum 16)" >/dev/null
-note "A Secret created now starts with: $(etcd_get "$NS" api-key | cut -c1-40)"
+note "A Secret created now starts with: $(etcd_get "$NS" api-key | tr '\n' '.' | cut -c1-40)"
 note "kubectl still returns the password: $(kubectl -n "$NS" get secret db-creds -o jsonpath='{.data.password}' | base64 -d)"
 check "the old Secret was in plain text until rewritten" grep -q "$PASSWORD" "$OUT/etcd-after-restart.txt"
 check "after the rewrite, etcd holds secretbox ciphertext" grep -q '^k8s:enc:secretbox:v1:key1:' "$OUT/etcd-encrypted.txt"

@@ -58,11 +58,15 @@ note "Constraints: trusted-registries (deny: registry.k8s.io/, ghcr.io/kbx/) and
 check "both ConstraintTemplates are created" bash -c "kubectl get constrainttemplate kbxallowedregistries kbxrequiredlabels -o jsonpath='{.items[*].status.created}' | grep -q 'true true'"
 
 step "2. New pods, at admission"
-note "Docker Hub image:                     $(pod new-nginx docker.io/library/nginx:1.29-alpine owner=ana@kbx.example,team=payments)"
-note "Trusted registry, no labels:         $(pod new-pause1 registry.k8s.io/pause:3.10)"
-note "Trusted registry, labels as agreed:  $(pod new-pause2 registry.k8s.io/pause:3.10 owner=ana@kbx.example,team=payments)"
-check "the Docker Hub pod was denied" bash -c "! kubectl -n $NS get pod new-nginx >/dev/null 2>&1"
-check "the pod without labels was created, with a warning" quiet kubectl -n "$NS" get pod new-pause1
+N1=$(pod new-nginx docker.io/library/nginx:1.29-alpine owner=ana.silva,team=payments)
+P1=$(pod new-pause1 registry.k8s.io/pause:3.10)
+P2=$(pod new-pause2 registry.k8s.io/pause:3.10 owner=ana.silva,team=payments)
+note "Docker Hub image:                    $N1"
+note "Trusted registry, no labels:         $P1"
+note "Trusted registry, labels as agreed:  $P2"
+check "Gatekeeper denied the Docker Hub pod" bash -c "grep -q 'denied the request: \[trusted-registries\]' <<<\"\$1\" && ! kubectl -n $NS get pod new-nginx >/dev/null 2>&1" _ "$N1"
+check "the pod without labels was created, with a warning" bash -c "grep -q 'Warning: \[owner-and-team\]' <<<\"\$1\" && kubectl -n $NS get pod new-pause1 >/dev/null 2>&1" _ "$P1"
+check "the pod with the agreed labels was created, no warning" bash -c "! grep -q 'Warning' <<<\"\$1\" && kubectl -n $NS get pod new-pause2 >/dev/null 2>&1" _ "$P2"
 
 step "3. Audit: what was already running"
 for _ in $(seq 30); do
