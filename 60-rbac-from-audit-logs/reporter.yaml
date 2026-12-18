@@ -1,0 +1,67 @@
+# The reporter app: every few seconds it lists the pods in its namespace and reads its own ConfigMap, through
+# the API with its service account token. It was given the built-in "edit" role, because that made it work.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reporter
+  namespace: kbx60
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reporter-config
+  namespace: kbx60
+data:
+  interval: "5"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reporter-edit
+  namespace: kbx60
+subjects:
+  - kind: ServiceAccount
+    name: reporter
+    namespace: kbx60
+roleRef:
+  kind: ClusterRole
+  name: edit
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reporter
+  namespace: kbx60
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: reporter}
+  template:
+    metadata:
+      labels: {app: reporter}
+    spec:
+      serviceAccountName: reporter
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: reporter
+          image: curlimages/curl:8.22.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          command: ["sh", "-c"]
+          args:
+            - |
+              SA=/var/run/secrets/kubernetes.io/serviceaccount
+              api() { curl -s -o /dev/null -w '%{http_code}' --cacert $SA/ca.crt -H "Authorization: Bearer $(cat $SA/token)" "https://kubernetes.default.svc$1"; }
+              while true; do
+                echo "$(date +%T) list pods: $(api /api/v1/namespaces/kbx60/pods)  get configmap: $(api /api/v1/namespaces/kbx60/configmaps/reporter-config)"
+                sleep 5
+              done
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 32Mi}

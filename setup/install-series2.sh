@@ -155,6 +155,15 @@ install_tgz polaris 10.2.9 \
   https://github.com/FairwindsOps/polaris/releases/download/v10.2.9/polaris_10.2.9_linux_amd64.tar.gz \
   640b40ab485fd4bf139ab7f3b0cecaa2ac678955d6dd165f09d2eacac1b9f666
 
+# --- RBAC tools (project 60) ------------------------------------------------------
+# audit2rbac publishes no checksum file: this is the SHA-256 of the v0.10.0 release asset.
+install_tgz audit2rbac 0.10.0 \
+  https://github.com/liggitt/audit2rbac/releases/download/v0.10.0/audit2rbac-linux-amd64.tar.gz \
+  8bb0e6bc4f8fdd1cc988bbc05a70974653068350b26d6cd3673f3fbc9394a355
+install_tgz rbac-tool 1.20.0 \
+  https://github.com/alcideio/rbac-tool/releases/download/v1.20.0/rbac-tool_v1.20.0_linux_amd64.tar.gz \
+  f30d5e3bbb48df0c82950b15689883449f15cc70dd3c081144ed3dca1bcfbb55
+
 # --- SCAP Security Guide content (project 53) ----------------------------------------
 # The release zip holds content for every product (213 MB); only the Ubuntu 24.04 data stream is kept.
 SSG_VERSION=0.1.83
