@@ -22,6 +22,7 @@ fact "Distroless and Chainguard images have no shell and no package manager: an 
 fact "A CVE in a package the app never loads is still on every scanner report, and someone still has to triage it."
 
 step "0. One binary, five images"
+docker image inspect alpine:3.22 >/dev/null 2>&1 || quiet docker pull alpine:3.22   # the side container for steps 3 and 4
 for t in "${IMAGES[@]}"; do
   docker build -q --target "$t" -t "kbx56:$t" "$HERE" >/dev/null || { echo "build of $t failed" >&2; exit 1; }
   docker image inspect -f '{{.Size}}' "kbx56:$t" > "$OUT/size-$t.txt"

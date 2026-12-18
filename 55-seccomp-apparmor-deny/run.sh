@@ -15,7 +15,7 @@ cleanup() { docker rm -f kbx55-trace kbx55-tight kbx55-broken >/dev/null 2>&1; d
 trap cleanup EXIT
 in_box() { docker run --rm "$@" 2>&1 | head -1; }   # in_box [docker options] image command: first line of output
 fetch_page() { docker run --rm --network "$NET" "$BASE" wget -qO- -T 3 "http://$1:8080/${2:-}" 2>&1 | head -1; }
-wait_page() { for _ in $(seq 20); do fetch_page "$1" | grep -q 'status page' && return 0; sleep 0.5; done; return 1; }
+wait_page() { for _ in $(seq 40); do fetch_page "$1" | grep -q 'status page' && return 0; sleep 0.5; done; return 1; }
 has_eperm() { grep -q 'Operation not permitted' <<< "$1"; }
 says_mounted() { grep -q mounted <<< "$1"; }
 not() { ! "$@"; }
@@ -31,6 +31,7 @@ fact "--privileged turns both seccomp and AppArmor off for a container, along wi
 
 step "0. The app and the host"
 docker image inspect "$APP_IMAGE" >/dev/null 2>&1 || quiet docker build -t "$APP_IMAGE" -f "$HERE/app.Dockerfile" "$HERE"
+docker image inspect "$BASE" >/dev/null 2>&1 || quiet docker pull "$BASE"
 docker network rm "$NET" >/dev/null 2>&1; docker network create "$NET" >/dev/null
 APPARMOR=no; docker info --format '{{.SecurityOptions}}' | grep -q apparmor && APPARMOR=yes
 note "kbx55-app: BusyBox httpd serving one status page, on Alpine 3.22."
@@ -75,11 +76,12 @@ docker run -d --name kbx55-trace --network "$NET" --cap-add SYS_PTRACE -v "$OUT:
   strace -f -qq -o /out/trace.txt httpd -f -p 8080 -h /www >/dev/null
 wait_page kbx55-trace
 for _ in 1 2 3; do fetch_page kbx55-trace >/dev/null; fetch_page kbx55-trace missing >/dev/null; done
-docker stop -t 2 kbx55-trace >/dev/null; docker rm kbx55-trace >/dev/null
+# Stop the server, not strace: strace then exits on its own and writes out the whole trace.
+docker exec kbx55-trace pkill -x httpd; docker wait kbx55-trace >/dev/null; docker rm kbx55-trace >/dev/null
 python3 "$HERE/make_profile.py" "$OUT/trace.txt" --names > "$OUT/syscalls.txt"
 note "strace -f under CAP_SYS_PTRACE while serving 3 pages and 3 not-found errors: $(wc -l < "$OUT/syscalls.txt") distinct system calls."
 note "  $(paste -sd' ' "$OUT/syscalls.txt")"
-check "the server accepts connections" grep -qx accept "$OUT/syscalls.txt"
+check "the server accepts connections and forks a child for each" bash -c "grep -qx accept '$OUT/syscalls.txt' && grep -qx fork '$OUT/syscalls.txt'"
 check "the server never opens an outbound connection" bash -c "! grep -qx connect '$OUT/syscalls.txt'"
 
 step "4. A profile from the trace"
