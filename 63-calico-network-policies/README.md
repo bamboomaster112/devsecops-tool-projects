@@ -34,7 +34,7 @@
 - `allow-api-to-db.yaml`: ingress to `app=db` from `app=api` on 5432.
 - `too-broad.yaml`: ingress to `app=db` on 5432 from `namespaceSelector: {}`, meaning every namespace.
 - `guardrail.yaml`: the GlobalNetworkPolicy: order 100, selects namespaces with `env == 'prod'`, denies sources in `env == 'sandbox'` namespaces and passes everything else on.
-- `run.sh`: applies them in order and asks each client to fetch from `db.kbx63.svc.cluster.local:5432` with a 3-second timeout.
+- `run.sh`: applies them in order and asks each client to fetch from `db.kbx63.svc.cluster.local:5432` with a 3-second timeout. On a busy node DNS and Calico can take a little longer to settle, so each reading is retried a few times, 4 seconds apart, before it counts.
 
 ## Walkthrough
 
@@ -71,7 +71,7 @@ With the broad rule still in place, the sandbox times out while api and web stil
 
 - The same three clients tested after each of five changes, with the reachability table in the log.
 - A namespace policy that can be undone by one bad rule, and a cluster policy that cannot.
-- About a minute once the cluster is up.
+- One to two minutes once the cluster is up.
 
 ## How this makes you safer
 
