@@ -53,6 +53,7 @@ note "After the switch, the Deployment's new ReplicaSet cannot create pods:"
 kubectl -n "$NS" get events --field-selector reason=FailedCreate -o jsonpath='{.items[-1:].message}' 2>/dev/null | say
 kubectl -n "$NS" apply -f "$HERE/app-restricted.yaml" 2>&1 | say
 kubectl -n "$NS" rollout status deploy/shop --timeout=120s >/dev/null 2>&1
+for _ in $(seq 30); do [ "$(kubectl -n "$NS" get pods -l app=shop --no-headers 2>/dev/null | wc -l)" -eq 1 ] && break; sleep 2; done
 note "With runAsNonRoot, a seccomp profile, no privilege escalation and no capabilities, the pod runs: $(kubectl -n "$NS" get pods -l app=shop --field-selector=status.phase=Running --no-headers 2>/dev/null | wc -l) running."
 check "the dry run warned about the existing pod" grep -q "existing pods" "$OUT/3-dryrun.txt"
 check "the restricted Deployment runs" quiet kubectl -n "$NS" rollout status deploy/shop --timeout=5s
@@ -60,7 +61,7 @@ check "the restricted Deployment runs" quiet kubectl -n "$NS" rollout status dep
 step "4. CEL policies: what Pod Security does not cover"
 kubectl apply -f "$HERE/cel-policies.yaml" >/dev/null; sleep 3
 note "kbx65-no-latest-tag: a Deployment with image :latest:"
-kubectl -n "$NS" create deployment latest --image=registry.k8s.io/pause:latest --dry-run=server 2>&1 | tee "$OUT/4-latest.txt" | say
+kubectl -n "$NS" create deployment latest --image=registry.k8s.io/pause:latest --dry-run=server 2>&1 | grep -v "^Warning:" | tee "$OUT/4-latest.txt" | say
 note "kbx65-no-nodeport: a NodePort Service:"
 kubectl -n "$NS" create service nodeport shop --tcp=80:8080 --dry-run=server 2>&1 | tee "$OUT/4-nodeport.txt" | say
 note "A ClusterIP Service: $(kubectl -n "$NS" create service clusterip shop --tcp=80:8080 2>&1)"
