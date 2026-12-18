@@ -21,6 +21,7 @@ spec:
     metadata: {labels: {app: orders}}
     spec:
       serviceAccountName: orders
+      terminationGracePeriodSeconds: 1
       containers:
       - name: app
         image: kbx69-tools:1
@@ -44,6 +45,7 @@ spec:
     metadata: {labels: {app: web}}
     spec:
       serviceAccountName: web
+      terminationGracePeriodSeconds: 1
       containers:
       - name: app
         image: kbx69-tools:1
@@ -69,6 +71,7 @@ spec:
     metadata: {labels: {app: intruder}}
     spec:
       serviceAccountName: intruder
+      terminationGracePeriodSeconds: 1
       containers:
       - name: app
         image: kbx69-tools:1
@@ -83,6 +86,7 @@ spec:
   template:
     metadata: {labels: {app: outsider}}
     spec:
+      terminationGracePeriodSeconds: 1
       containers:
       - name: app
         image: kbx69-tools:1
