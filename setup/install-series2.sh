@@ -179,6 +179,11 @@ install_tgz age-keygen 1.4.0 \
   https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz \
   63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd age/age-keygen
 
+# --- Build provenance (project 71) ------------------------------------------------
+install_tgz witness 0.12.0 \
+  https://github.com/in-toto/witness/releases/download/v0.12.0/witness_0.12.0_linux_amd64.tar.gz \
+  543d05898731fe5b9c176443ec596a0242bd27f0b327d73aff60f6f7398b7dd0
+
 # --- Service mesh (project 69) -------------------------------------------------------
 # Linkerd publishes the edge CLI without a checksum file: this is the SHA-256 of the edge-26.12.4 asset.
 install_bin linkerd edge-26.12.4 \
