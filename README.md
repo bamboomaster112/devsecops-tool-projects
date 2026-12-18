@@ -136,8 +136,12 @@ Calico and the API server's audit log switched on. Five planned labs need more m
 (SonarQube, CodeQL, DefectDojo twice, Dependency-Track) and are not built yet.
 
 Some labs reproduce attacks on purpose, inside the box and against the box's own lab services: a pod
-escaping to cluster-admin (61), reading Secrets straight out of etcd (62), a malicious-looking package (73),
-dependency confusion (74). On a shared platform, check its acceptable-use rules before you run them.
+escaping to cluster-admin (61), reading Secrets straight out of etcd (62), packet capture in a pod (69),
+a stolen service account token, an exec and a debug container (70), a malicious-looking package (73),
+dependency confusion (74) and a shell in a running pod (82). A shared lab platform's security monitoring
+can stop a box that does this, as KodeKloud's did once during these runs: check the platform's
+acceptable-use rules, or run these labs on a machine or cluster of your own. Labs 69 and 70 have not been
+run end to end yet; their READMEs say what was tested.
 
 **Pipelines you can run on the KodeBox**
 
