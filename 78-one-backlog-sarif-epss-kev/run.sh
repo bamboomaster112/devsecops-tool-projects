@@ -38,8 +38,10 @@ if [ -n "$BUILT" ] && [ $(( ($(date +%s) - $(date -d "$BUILT" +%s)) / 86400 )) -
 RAW=0
 for t in semgrep bandit trivy grype gitleaks osv; do
   n=$(results "$S/$t.sarif"); RAW=$((RAW + n))
-  printf '    %-9s %4s results  (%s)\n' "$t" "$n" "$(jq -r '.runs[0].tool.driver.name + " " + (.runs[0].tool.driver.version // .runs[0].tool.driver.semanticVersion // "")' "$S/$t.sarif" 2>/dev/null)"
+  printf '    %-9s %4s results  (the file says: %s)\n' "$t" "$n" "$(jq -r '.runs[0].tool.driver.name + " " + (.runs[0].tool.driver.version // .runs[0].tool.driver.semanticVersion // "with no version")' "$S/$t.sarif" 2>/dev/null)"
 done
+note "The tool names and versions are the ones inside each file. gitleaks writes v8.0.0 whatever its real version"
+note "($(gitleaks version 2>/dev/null) here), and Bandit's formatter writes none: take versions from the tools, not their reports."
 note "$RAW results in six files: one standard, six dialects. The same CVE from three tools, the same bug from two."
 note "(out/ is git-ignored, so Semgrep and OSV-Scanner are told to scan it anyway: --no-git-ignore, --no-ignore.)"
 expect_ge "SARIF files written" "$(ls "$S"/*.sarif | wc -l)" 6
