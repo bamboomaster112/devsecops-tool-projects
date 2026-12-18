@@ -32,6 +32,19 @@ install_tgz() {
   echo "$version" > "$BIN/.$cmd.version"
 }
 
+# install_bin <command> <version> <binary url> <sha256>: a release that is a single binary
+install_bin() {
+  local cmd="$1" version="$2" url="$3" sha="$4"
+  if [[ -x "$BIN/$cmd" && -f "$BIN/.$cmd.version" && "$(cat "$BIN/.$cmd.version")" == "$version" ]]; then
+    skip "$cmd" "$version"; return
+  fi
+  log "Installing $cmd $version"
+  curl -fsSL -o "$tmp/$cmd" "$url"
+  echo "$sha  $tmp/$cmd" | sha256sum -c --quiet
+  install -m 0755 "$tmp/$cmd" "$BIN/$cmd"
+  echo "$version" > "$BIN/.$cmd.version"
+}
+
 # --- CI tools (labs 13 to 16) ---------------------------------------------------
 install_tgz act 0.2.99 \
   https://github.com/nektos/act/releases/download/v0.2.99/act_Linux_x86_64.tar.gz \
@@ -39,6 +52,11 @@ install_tgz act 0.2.99 \
 install_tgz actionlint 1.7.12 \
   https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
   8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+
+# --- SCA tools (labs 17 to 24) ----------------------------------------------------
+install_bin osv-scanner 2.8.0 \
+  https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64 \
+  8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494
 
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then
