@@ -1,0 +1,13 @@
+[
+  {"match": {"tool": "bandit", "rule": "B101", "path": "tests/*"},
+   "status": "false_positive", "reason": "assert is how pytest checks results; tests are not part of the image"},
+  {"match": {"rule": "B404|B602|B607", "path": "tests/*"},
+   "status": "false_positive", "reason": "a fixed command in a test, nothing from outside reaches it"},
+  {"match": {"rule": "B404"},
+   "status": "false_positive", "reason": "importing subprocess is not a finding; the shell=True call is tracked on its own line"},
+  {"match": {"rule": "B324"},
+   "status": "false_positive", "reason": "MD5 builds a cache key, not a password hash or a signature (add usedforsecurity=False)"},
+  {"match": {"vuln": "CVE-2023-30861", "package": "flask"},
+   "status": "accepted", "reason": "needs a caching proxy in front of a session cookie; there is none. Fixed with the Flask 3 move",
+   "until": "2027-03-31"}
+]

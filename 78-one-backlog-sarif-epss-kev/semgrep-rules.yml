@@ -1,0 +1,28 @@
+rules:
+  - id: kbx-sql-string-format
+    languages: [python]
+    severity: ERROR
+    message: SQL built with string formatting from request data (SQL injection)
+    metadata: {cwe: ["CWE-89: SQL Injection"], category: security}
+    patterns:
+      - pattern: $DB.execute("..." % $X, ...)
+  - id: kbx-subprocess-shell-concat
+    languages: [python]
+    severity: ERROR
+    message: A shell command built by concatenation and run with shell=True (command injection)
+    metadata: {cwe: ["CWE-78: OS Command Injection"], category: security}
+    pattern-either:
+      - pattern: subprocess.$F("..." + $X, ..., shell=True, ...)
+      - pattern: subprocess.$F($CMD, ..., shell=True, ...)
+  - id: kbx-yaml-unsafe-loader
+    languages: [python]
+    severity: ERROR
+    message: yaml.load with the full Loader on request data can construct arbitrary Python objects
+    metadata: {cwe: ["CWE-502: Deserialization of Untrusted Data"], category: security}
+    pattern: yaml.load($D, Loader=yaml.Loader)
+  - id: kbx-flask-debug
+    languages: [python]
+    severity: WARNING
+    message: Flask debug mode exposes the Werkzeug debugger (code execution) if reachable
+    metadata: {cwe: ["CWE-489: Active Debug Code"], category: security}
+    pattern: $APP.run(..., debug=True, ...)

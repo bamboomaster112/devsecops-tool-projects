@@ -2,3 +2,4 @@
 zizmor==1.33.1
 pip-audit==2.10.1
 pre-commit==4.7.0
+bandit-sarif-formatter==1.1.1
