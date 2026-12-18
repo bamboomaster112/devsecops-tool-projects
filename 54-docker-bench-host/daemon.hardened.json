@@ -1,0 +1,10 @@
+{
+  "icc": false,
+  "log-level": "info",
+  "userns-remap": "default",
+  "no-new-privileges": true,
+  "live-restore": true,
+  "userland-proxy": false,
+  "log-driver": "syslog",
+  "log-opts": { "syslog-address": "udp://127.0.0.1:514", "tag": "{{.Name}}" }
+}
