@@ -200,6 +200,23 @@ else
   python3 -m venv "$GD_VENV" && "$GD_VENV/bin/pip" install -q --disable-pip-version-check guarddog==3.2.0
 fi
 
+# --- pytm and Graphviz (project 79) ------------------------------------------------------
+PYTM_VENV="$HOME/.venvs/pytm"
+if [[ -x "$PYTM_VENV/bin/python" ]] && "$PYTM_VENV/bin/python" -c 'import importlib.metadata as m; assert m.version("pytm") == "1.4.1"' 2>/dev/null; then
+  skip pytm 1.4.1
+else
+  log "Installing pytm 1.4.1 into $PYTM_VENV"
+  python3 -m venv "$PYTM_VENV" && "$PYTM_VENV/bin/pip" install -q --disable-pip-version-check pytm==1.4.1
+fi
+if command -v dot >/dev/null 2>&1; then
+  skip graphviz "$(dot -V 2>&1 | awk '{print $5}')"
+elif sudo -n true 2>/dev/null && command -v apt-get >/dev/null 2>&1; then
+  log "Installing graphviz with apt (sudo)"
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq graphviz >/dev/null
+else
+  echo "    graphviz (dot) is missing and sudo is not available: install it to draw project 79's diagram" >&2
+fi
+
 # --- Service mesh (project 69) -------------------------------------------------------
 # Linkerd publishes the edge CLI without a checksum file: this is the SHA-256 of the edge-26.12.4 asset.
 install_bin linkerd edge-26.12.4 \
