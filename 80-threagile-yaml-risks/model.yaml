@@ -1,0 +1,304 @@
+# Project 80: the checkout system from project 79, as a Threagile model (YAML instead of Python).
+# This is the version that describes today's system. model-fixed.yaml is the same file after review.
+threagile_version: 1.0.0
+title: Checkout
+date: 2026-12-18
+author:
+  name: KodeBox DevSecOps labs
+  homepage: github.com/bamboomaster112/devsecops-tool-projects
+business_criticality: critical
+business_overview:
+  description: Online shop checkout. Customers pay by card; orders are stored and a receipt is mailed.
+technical_overview:
+  description: A web app in a DMZ calls an internal payment service, which charges the card at a card processor,
+    stores the order in PostgreSQL and asks a mailer service to send the receipt.
+questions:
+  Who can reach the payment service from the DMZ?: ""
+abuse_cases:
+  Card skimming: A changed web app copies card numbers to an attacker before charging them.
+security_requirements:
+  PCI DSS: Card numbers are never stored; every channel that carries them is encrypted.
+tags_available:
+  - pci
+  - python
+  - postgres
+
+data_assets:
+  Card number:
+    id: card-number
+    description: Primary account number and expiry date, entered at checkout
+    usage: business
+    origin: Customer
+    owner: Payments team
+    quantity: many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: Card data in PCI DSS scope
+  Order:
+    id: order
+    description: Items, amount, name and delivery address
+    usage: business
+    origin: Customer
+    owner: Shop team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Personal data, needed to deliver and for accounting
+  Session cookie:
+    id: session
+    description: The customer's session identifier
+    usage: business
+    origin: Web app
+    owner: Shop team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: Whoever has it acts as the customer
+
+technical_assets:
+  Customer browser:
+    id: customer-browser
+    description: The customer's web browser
+    type: external-entity
+    usage: business
+    used_as_client_by_human: true
+    out_of_scope: true
+    justification_out_of_scope: Owned and managed by the customer
+    size: component
+    technology: browser
+    internet: true
+    machine: physical
+    encryption: none
+    owner: Customer
+    confidentiality: internal
+    integrity: operational
+    availability: operational
+    justification_cia_rating: The customer's device
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed: [card-number, order, session]
+    data_assets_stored: []
+    data_formats_accepted: []
+    communication_links:
+      Checkout:
+        target: web-app
+        description: The checkout form
+        protocol: https
+        authentication: session-id
+        authorization: enduser-identity-propagation
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent: [card-number, order, session]
+        data_assets_received: [order]
+
+  Web app:
+    id: web-app
+    description: Python web application that renders the shop and takes the checkout form
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: application
+    technology: web-server
+    tags: [python, pci]
+    internet: true
+    machine: container
+    encryption: none
+    owner: Shop team
+    confidentiality: confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: Sees every card number in clear text
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: true
+    data_assets_processed: [card-number, order, session]
+    data_assets_stored: []
+    data_formats_accepted: [json]
+    communication_links:
+      Charge request:
+        target: payment-service
+        description: Card and order, sent to be charged
+        protocol: http
+        authentication: none
+        authorization: none
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent: [card-number, order]
+        data_assets_received: [order]
+
+  Payment service:
+    id: payment-service
+    description: Internal REST service that charges cards and records orders
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: web-service-rest
+    tags: [python, pci]
+    internet: false
+    machine: container
+    encryption: none
+    owner: Payments team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: Handles card data and talks to the card processor
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: true
+    data_assets_processed: [card-number, order]
+    data_assets_stored: []
+    data_formats_accepted: [json]
+    communication_links:
+      Authorize card:
+        target: card-processor
+        description: Card authorization at the payment provider
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent: [card-number]
+        data_assets_received: []
+      Save order:
+        target: orders-db
+        description: Order rows, written by the service account
+        protocol: sql-access-protocol
+        authentication: credentials
+        authorization: technical-user
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent: [order]
+        data_assets_received: [order]
+      Send receipt:
+        target: receipt-mailer
+        description: Ask for a receipt e-mail
+        protocol: http
+        authentication: none
+        authorization: none
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent: [order]
+        data_assets_received: []
+
+  Orders DB:
+    id: orders-db
+    description: PostgreSQL database with the orders
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: component
+    technology: database
+    tags: [postgres]
+    internet: false
+    machine: container
+    encryption: none
+    owner: Shop team
+    confidentiality: confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: Every order, with names and addresses
+    multi_tenant: false
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: [order]
+    data_assets_stored: [order]
+    data_formats_accepted: []
+    communication_links: {}
+
+  Receipt mailer:
+    id: receipt-mailer
+    description: Small service that formats and sends receipt e-mails
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: service
+    technology: mail-server
+    tags: [python]
+    internet: false
+    machine: container
+    encryption: none
+    owner: Shop team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: Sees order and address
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed: [order]
+    data_assets_stored: []
+    data_formats_accepted: [json]
+    communication_links: {}
+
+  Card processor:
+    id: card-processor
+    description: The payment provider's authorization API
+    type: external-entity
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: Run by the payment provider (PCI DSS attestation on file)
+    size: system
+    technology: web-service-rest
+    internet: true
+    machine: virtual
+    encryption: none
+    owner: Payment provider
+    confidentiality: strictly-confidential
+    integrity: mission-critical
+    availability: mission-critical
+    justification_cia_rating: The provider's system
+    multi_tenant: true
+    redundant: true
+    custom_developed_parts: false
+    data_assets_processed: [card-number]
+    data_assets_stored: []
+    data_formats_accepted: [json]
+    communication_links: {}
+
+trust_boundaries:
+  DMZ:
+    id: dmz
+    description: Internet-facing network segment
+    type: network-cloud-security-group
+    technical_assets_inside: [web-app]
+    trust_boundaries_nested: []
+  Internal network:
+    id: internal
+    description: Private network for the back end
+    type: network-cloud-security-group
+    technical_assets_inside: [payment-service, orders-db, receipt-mailer]
+    trust_boundaries_nested: []
+  Payment provider:
+    id: provider
+    description: The payment provider's cloud
+    type: network-cloud-provider
+    technical_assets_inside: [card-processor]
+    trust_boundaries_nested: []
+
+shared_runtimes: {}
+individual_risk_categories: {}
+risk_tracking: {}
