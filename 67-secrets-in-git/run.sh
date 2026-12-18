@@ -68,7 +68,8 @@ kubectl -n "$NS" create secret generic api-creds --from-literal=password="$PASSW
   --dry-run=client -o yaml > "$REPO/api-creds.enc.yaml"
 (cd "$REPO" && sops encrypt -i api-creds.enc.yaml)
 commit "Add API credentials, encrypted with SOPS"
-note "age key pair: out/age.key (private, kept out of Git); recipient $RECIPIENT"
+note "age key pair: out/age.key (private, kept out of Git); recipient ${RECIPIENT:0:24}... (${#RECIPIENT} characters)"
+note "age 1.4 makes a post-quantum hybrid key (ML-KEM-768 + X25519) by default; age-keygen -pq=false gives the short X25519 kind."
 note "api-creds.enc.yaml in Git: names and keys readable, values encrypted:"
 grep -E '^ *(kind|name|password|user):' "$REPO/api-creds.enc.yaml" | cut -c1-100 | sed 's/^/      /'
 note "With the key:    $(SOPS_AGE_KEY_FILE="$OUT/age.key" sops decrypt "$REPO/api-creds.enc.yaml" | grep 'password:' | awk '{print $2}' | base64 -d)"
