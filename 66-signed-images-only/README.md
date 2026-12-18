@@ -42,10 +42,10 @@ Each build is `alpine:3.22` with a different version label, so the two images ha
 
 ```bash
 cosign sign --yes --key out/cosign.key --new-bundle-format=false \
-  --use-signing-config=false --tlog-upload=false localhost:5066/kbx66/app@sha256:4ca41f6d...
+  --use-signing-config=false --tlog-upload=false localhost:5066/kbx66/app@sha256:<digest>
 ```
 
-`--new-bundle-format=false` keeps Cosign 3's classic layout, a `.sig` tag next to the image, which policy-controller reads. `--tlog-upload=false` keeps the lab key's signature out of the public Rekor log. The registry's tag list now shows `sha256-4ca41f6d...sig`. `cosign verify` with the public key succeeds for the signed digest and fails for the unsigned one.
+`--new-bundle-format=false` keeps Cosign 3's classic layout, a `.sig` tag next to the image, which policy-controller reads. `--tlog-upload=false` keeps the lab key's signature out of the public Rekor log. The registry's tag list now shows `sha256-<digest>.sig`. `cosign verify` with the public key succeeds for the signed digest and fails for the unsigned one.
 
 ### Step 2: The admission policy
 
@@ -68,11 +68,11 @@ spec:
 
 ### Step 3: Admission
 
-`kubectl run signed --image=registry.local:5000/kbx66/app:signed` is created and the pod becomes Ready. The stored pod spec shows `app:signed@sha256:4ca41f6d...`: policy-controller rewrote the tag to the digest it verified. `kubectl run unsigned` gets `admission webhook "policy.sigstore.dev" denied the request: validation failed: failed policy: kbx66-signed`, and no pod exists.
+`kubectl run signed --image=registry.local:5000/kbx66/app:signed` is created and the pod becomes Ready. The stored pod spec shows `app:signed@sha256:<digest of the signed build>`: policy-controller rewrote the tag to the digest it verified. `kubectl run unsigned` gets `admission webhook "policy.sigstore.dev" denied the request: validation failed: failed policy: kbx66-signed`, and no pod exists.
 
 ### Step 4: A moved tag
 
-Someone pushes the unsigned build under the `signed` tag. The tag now points to `sha256:4d937602...`, which has no signature, so the same `kubectl run` that worked a minute ago is denied with the same message. The signature never followed the tag.
+Someone pushes the unsigned build under the `signed` tag. The tag now points to the unsigned digest, which has no signature, so the same `kubectl run` that worked a minute ago is denied with the same message. The signature never followed the tag.
 
 ## Results
 
