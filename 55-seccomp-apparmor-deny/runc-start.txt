@@ -1,0 +1,20 @@
+# System calls the container runtime (runc) makes after the seccomp filter is installed and before it starts
+# the app, plus rt_sigreturn for signal handling. Found by removing one at a time until the container no
+# longer started or served a page (runc 1.5.3). They are allowed for every container, whatever the app does.
+capget
+capset
+fcntl
+fstat
+fstatfs
+futex
+getdents64
+getppid
+newfstatat
+openat
+prctl
+readlinkat
+rt_sigreturn
+setgid
+setgroups
+setuid
+statx
