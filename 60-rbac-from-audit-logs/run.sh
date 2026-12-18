@@ -45,9 +45,11 @@ kubectl auth can-i --list --as "$SA" -n "$NS" 2>/dev/null | head -13 | sed 's/^/
 note "can it read Secrets?        $(can get secrets)"
 note "can it delete Deployments?  $(can delete deployments)"
 note "can it create Pods?         $(can create pods)"
-note "rbac-tool who-can get secrets in $NS (service accounts only):"
-rbac-tool who-can get secrets -n "$NS" 2>/dev/null | grep -i serviceaccount | sed 's/^/      /' | head -8
+rbac-tool who-can get secrets > "$OUT/who-can-before.txt" 2>&1
+note "rbac-tool who-can get secrets: $(grep -c 'ServiceAccount' "$OUT/who-can-before.txt") service accounts in the cluster can, including these from $NS:"
+grep 'ServiceAccount' "$OUT/who-can-before.txt" | grep -w "$NS" | sed 's/^ */      /'
 expect_eq "the reporter can read Secrets" "$(can get secrets)" yes
+check "rbac-tool lists the reporter" bash -c "grep 'ServiceAccount' '$OUT/who-can-before.txt' | grep -w '$NS' | grep -qw reporter"
 
 step "2. What the reporter actually did"
 sleep 20
@@ -82,8 +84,9 @@ expect_eq "the reporter can delete Deployments" "$(can delete deployments)" no
 expect_eq "refused calls since the swap" "$(jq -s '[.[] | select(.responseStatus.code == 403)] | length' "$OUT/audit-after.jsonl")" 0
 
 step "5. Who can read Secrets now"
-rbac-tool who-can get secrets -n "$NS" 2>/dev/null | grep -i serviceaccount | sed 's/^/      /' | head -8
-check "the reporter is no longer on the list" bash -c "! rbac-tool who-can get secrets -n $NS 2>/dev/null | grep -q 'reporter'"
+rbac-tool who-can get secrets > "$OUT/who-can-after.txt" 2>&1
+note "rbac-tool who-can get secrets: $(grep -c 'ServiceAccount' "$OUT/who-can-after.txt") service accounts, from $NS: $(grep 'ServiceAccount' "$OUT/who-can-after.txt" | grep -cw "$NS")"
+check "the reporter is no longer on the list" bash -c "grep -q 'ServiceAccount' '$OUT/who-can-after.txt' && ! grep 'ServiceAccount' '$OUT/who-can-after.txt' | grep -w '$NS' | grep -qw reporter"
 
 note "finished in $(( $(date +%s) - T0 ))s; the audit events and the generated Role are in out/"
 summary "Project 60 - RBAC least privilege from audit logs"

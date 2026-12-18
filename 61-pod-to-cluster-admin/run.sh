@@ -53,6 +53,7 @@ step "2. Fix 1: no token in a pod that does not call the API"
 kubectl -n "$NS" patch serviceaccount webapp -p '{"automountServiceAccountToken": false}' >/dev/null
 kubectl -n "$NS" patch deploy webapp -p '{"spec":{"template":{"spec":{"automountServiceAccountToken": false}}}}' >/dev/null
 kubectl -n "$NS" rollout status deploy/webapp --timeout=180s >/dev/null
+for _ in $(seq 30); do [ "$(kubectl -n "$NS" get pod -l app=webapp -o name | wc -l)" -eq 1 ] && break; sleep 2; done  # old pod gone
 note "automountServiceAccountToken: false on the service account and the pod. The same attack:"
 attack fix1
 check "the attack stops at step 1" bash -c "grep -q BLOCKED '$OUT/fix1.txt' && ! grep -q '\[2\]' '$OUT/fix1.txt'"
@@ -63,13 +64,23 @@ note "  before: create pods $(can create pods -n $NS), exec into pods $(can crea
 kubectl -n "$NS" delete rolebinding webapp-pod-manager >/dev/null
 note "  after deleting the RoleBinding: create pods $(can create pods -n $NS), exec into pods $(can create pods/exec -n $NS)"
 TOKEN=$(kubectl -n "$NS" create token webapp --duration=10m)
-note "  with a fresh token for webapp: $(kubectl --token "$TOKEN" apply --dry-run=server -f "$HERE/escape-pod.yaml" 2>&1 | head -1 | cut -c1-140)"
+CA=$(mktemp); kubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > "$CA"
+SERVER=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')
+# --kubeconfig=/dev/null: only the token authenticates (the admin kubeconfig's client certificate would win otherwise)
+LEAK=$(kubectl --kubeconfig=/dev/null --server "$SERVER" --certificate-authority "$CA" --token "$TOKEN" \
+  apply --dry-run=server -f "$HERE/escape-pod.yaml" 2>&1 | head -1); rm -f "$CA"
+note "  the escape pod sent with a fresh token for webapp:"
+printf '%s\n' "$LEAK" | fold -w 116 | sed 's/^/      /'
 expect_eq "can the service account create pods" "$(can create pods -n "$NS")" no
 expect_eq "can it exec into pods" "$(can create pods/exec -n "$NS")" no
+check "the leaked token is refused" grep -q "forbidden" <<<"$LEAK"
 
 step "4. Fix 3: Pod Security on the namespace"
-note "Suppose someone gets pod create rights again. The restricted Pod Security Standard rejects the escape pod itself:"
-kubectl label namespace "$NS" pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/enforce-version=latest --overwrite >/dev/null
+note "Suppose someone gets pod create rights again. The namespace gets the restricted Pod Security Standard."
+LBL=$(kubectl label namespace "$NS" pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/enforce-version=latest --overwrite 2>&1 >/dev/null)
+note "Labelling the namespace does not stop running pods; the API server only warns about them:"
+printf '%s\n' "$LBL" | sed 's/^Warning: //' | fold -w 116 | sed 's/^/      /'
+note "New pods are checked at admission. The escape pod, sent again:"
 PSA=$(kubectl apply --dry-run=server -f "$HERE/escape-pod.yaml" 2>&1 | head -1)
 printf '%s\n' "$PSA" | fold -w 116 | sed 's/^/      /'
 note "That was the cluster admin's own request (server-side dry run): admission rejects the pod whoever sends it."

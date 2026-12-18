@@ -45,6 +45,7 @@ spec:
       labels: {app: webapp}
     spec:
       serviceAccountName: webapp
+      terminationGracePeriodSeconds: 1
       containers:
         - name: webapp
           image: kbx61-webapp:1
