@@ -87,7 +87,7 @@ technical_assets:
     communication_links:
       Checkout:
         target: waf
-        description: The checkout form (REVIEW: through the WAF)
+        description: "The checkout form (REVIEW: through the WAF)"
         protocol: https
         authentication: session-id
         authorization: enduser-identity-propagation
