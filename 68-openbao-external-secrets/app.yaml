@@ -1,0 +1,29 @@
+# The app reads the password twice: from a mounted file (updated in place) and from an environment variable
+# (fixed when the container starts).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: kbx68
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: app}
+  template:
+    metadata:
+      labels: {app: app}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: alpine:3.22
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "while true; do echo \"file=$(cat /etc/db/password) env=$DB_PASSWORD\"; sleep 3; done"]
+          env:
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: db-creds, key: password}}
+          volumeMounts:
+            - {name: db, mountPath: /etc/db, readOnly: true}
+      volumes:
+        - name: db
+          secret: {secretName: db-creds}

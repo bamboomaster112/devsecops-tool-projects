@@ -1,0 +1,43 @@
+# The app's namespace: a service account that may read one path in OpenBao, a SecretStore that logs in as it,
+# and an ExternalSecret that keeps the Kubernetes Secret db-creds in step with OpenBao every 10 seconds.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-reader
+  namespace: kbx68
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: openbao
+  namespace: kbx68
+spec:
+  provider:
+    vault:
+      server: http://openbao.kbx68-bao.svc:8200
+      path: secret
+      version: v2
+      auth:
+        kubernetes:
+          mountPath: kubernetes
+          role: kbx68-app
+          serviceAccountRef:
+            name: eso-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: db-creds
+  namespace: kbx68
+spec:
+  refreshInterval: 10s
+  secretStoreRef:
+    kind: SecretStore
+    name: openbao
+  target:
+    name: db-creds
+  data:
+    - secretKey: password
+      remoteRef:
+        key: kbx68/db
+        property: password
