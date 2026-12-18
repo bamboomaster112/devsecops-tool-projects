@@ -1,0 +1,34 @@
+# A ConstraintTemplate: the policy logic in Rego, and the parameters a Constraint can set.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: kbxallowedregistries
+spec:
+  crd:
+    spec:
+      names:
+        kind: KbxAllowedRegistries
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            registries:
+              type: array
+              items: {type: string}
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package kbxallowedregistries
+
+        # Every container, init container and ephemeral container of the Pod.
+        containers[c] { c := input.review.object.spec.containers[_] }
+        containers[c] { c := input.review.object.spec.initContainers[_] }
+        containers[c] { c := input.review.object.spec.ephemeralContainers[_] }
+
+        trusted(image) { startswith(image, input.parameters.registries[_]) }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          not trusted(c.image)
+          msg := sprintf("container %v uses %v, which is not from a trusted registry %v", [c.name, c.image, input.parameters.registries])
+        }

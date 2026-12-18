@@ -1,0 +1,37 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: kbxrequiredlabels
+spec:
+  crd:
+    spec:
+      names:
+        kind: KbxRequiredLabels
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            labels:
+              type: array
+              items:
+                type: object
+                properties:
+                  key: {type: string}
+                  allowedRegex: {type: string}
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package kbxrequiredlabels
+
+        violation[{"msg": msg}] {
+          required := input.parameters.labels[_]
+          not input.review.object.metadata.labels[required.key]
+          msg := sprintf("missing label %v", [required.key])
+        }
+
+        violation[{"msg": msg}] {
+          required := input.parameters.labels[_]
+          value := input.review.object.metadata.labels[required.key]
+          not regex.match(required.allowedRegex, value)
+          msg := sprintf("label %v=%v does not match %v", [required.key, value, required.allowedRegex])
+        }

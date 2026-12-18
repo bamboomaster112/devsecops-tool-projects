@@ -1,0 +1,28 @@
+# Two Constraints for Pods in namespaces labelled kbx64-policy=on.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: KbxAllowedRegistries
+metadata:
+  name: trusted-registries
+spec:
+  enforcementAction: deny
+  match:
+    kinds: [{apiGroups: [""], kinds: ["Pod"]}]
+    namespaceSelector:
+      matchLabels: {kbx64-policy: "on"}
+  parameters:
+    registries: ["registry.k8s.io/", "ghcr.io/kbx/"]
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: KbxRequiredLabels
+metadata:
+  name: owner-and-team
+spec:
+  enforcementAction: warn
+  match:
+    kinds: [{apiGroups: [""], kinds: ["Pod"]}]
+    namespaceSelector:
+      matchLabels: {kbx64-policy: "on"}
+  parameters:
+    labels:
+      - {key: owner, allowedRegex: "^[a-z]+@kbx\\.example$"}
+      - {key: team, allowedRegex: "^(payments|search|platform)$"}
