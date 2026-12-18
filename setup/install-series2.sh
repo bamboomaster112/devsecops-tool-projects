@@ -184,6 +184,12 @@ install_tgz witness 0.12.0 \
   https://github.com/in-toto/witness/releases/download/v0.12.0/witness_0.12.0_linux_amd64.tar.gz \
   543d05898731fe5b9c176443ec596a0242bd27f0b327d73aff60f6f7398b7dd0
 
+# --- VEX (project 72) ---------------------------------------------------------------
+# vexctl publishes signed binaries but no checksum file: this is the SHA-256 of the v0.4.4 asset.
+install_bin vexctl 0.4.4 \
+  https://github.com/openvex/vexctl/releases/download/v0.4.4/vexctl-linux-amd64 \
+  d315e2778af88b999ad4bba30a08aa2677ed701638e16c341b6d57b43c1e064d
+
 # --- Service mesh (project 69) -------------------------------------------------------
 # Linkerd publishes the edge CLI without a checksum file: this is the SHA-256 of the edge-26.12.4 asset.
 install_bin linkerd edge-26.12.4 \

@@ -1,0 +1,8 @@
+# Pinned as they were when this service shipped. Scanners will have opinions.
+Jinja2==3.1.2
+MarkupSafe==2.1.3
+requests==2.31.0
+urllib3==2.2.1
+idna==3.7
+certifi==2024.7.4
+charset-normalizer==3.3.2

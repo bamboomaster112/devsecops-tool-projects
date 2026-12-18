@@ -1,0 +1,9 @@
+# Triage of the scanner findings for status-report 1.0, one OpenVEX statement per line (tab-separated):
+# CVE	GHSA alias	package (purl)	status	justification or action
+CVE-2024-22195	GHSA-h5c8-rqwp-cp95	pkg:pypi/jinja2@3.1.2	not_affected	vulnerable_code_not_in_execute_path	The xmlattr filter is never used: the only template is status.html, shipped inside the image.
+CVE-2024-34064	GHSA-h75v-3vvj-5mfj	pkg:pypi/jinja2@3.1.2	not_affected	vulnerable_code_not_in_execute_path	The xmlattr filter is never used: the only template is status.html, shipped inside the image.
+CVE-2024-56326	GHSA-q2x7-8rv6-6q7h	pkg:pypi/jinja2@3.1.2	not_affected	vulnerable_code_not_in_execute_path	A sandbox escape: the app uses jinja2.Environment and never SandboxedEnvironment.
+CVE-2025-27516	GHSA-cpwx-vrp4-4pq7	pkg:pypi/jinja2@3.1.2	not_affected	vulnerable_code_not_in_execute_path	A sandbox escape: the app uses jinja2.Environment and never SandboxedEnvironment.
+CVE-2024-56201	GHSA-gmj6-6f8f-6699	pkg:pypi/jinja2@3.1.2	not_affected	vulnerable_code_cannot_be_controlled_by_adversary	Needs control of a template's file name and content; templates are fixed files in the image.
+CVE-2024-35195	GHSA-9wx4-h78v-vm56	pkg:pypi/requests@2.31.0	not_affected	vulnerable_code_not_in_execute_path	Needs a Session with verify=False; the app calls requests.get() with verification on.
+CVE-2024-47081	GHSA-9hjg-9r4m-mvj7	pkg:pypi/requests@2.31.0	affected	Upgrade requests to 2.32.4 or later in the next release (.netrc credentials can leak to another host).
