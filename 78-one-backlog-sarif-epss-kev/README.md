@@ -66,7 +66,7 @@ The seven closed findings carry their reasons into the report: `assert` in tests
 
 - One ranked backlog in `out/backlog.md` and one SARIF file in `out/backlog.sarif`, from six tools.
 - 384 results reduced to 100 open findings, the 5 that attackers already use at the top.
-- About 4 minutes on the KodeBox, most of it Grype and Trivy loading their databases.
+- Two to four minutes on the KodeBox, most of it Grype and Trivy loading their databases.
 
 ## How this makes you safer
 
