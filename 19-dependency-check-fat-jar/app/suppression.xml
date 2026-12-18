@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every entry says which jar, which CVE, why it does not apply, and who checked it.
+     Suppress a CVE on one module, never a whole jar. -->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+  <suppress>
+    <notes>CVE-2026-34477 is in the SSL code of Log4j Core's network appenders (fixed in log4j-core 2.25.4).
+      log4j-api does not contain that code. NVD's CPE names the whole Log4j project, so every Log4j jar matches.
+      Checked by: asha, SEC-311.</notes>
+    <packageUrl regex="true">^pkg:maven/org\.apache\.logging\.log4j/log4j-api@.*$</packageUrl>
+    <cve>CVE-2026-34477</cve>
+  </suppress>
+  <suppress>
+    <notes>CVE-2026-34479 is in Log4j1XmlLayout from the Log4j 1-to-Log4j 2 bridge (log4j-1.2-api).
+      This service does not ship the bridge. Checked by: asha, SEC-311.</notes>
+    <packageUrl regex="true">^pkg:maven/org\.apache\.logging\.log4j/log4j-(api|core)@.*$</packageUrl>
+    <cve>CVE-2026-34479</cve>
+  </suppress>
+  <suppress>
+    <notes>CVE-2026-49844 is in MapMessage, which lives in log4j-api. The finding stays on log4j-api,
+      where it must be fixed; it is a duplicate on log4j-core. Checked by: asha, SEC-311.</notes>
+    <packageUrl regex="true">^pkg:maven/org\.apache\.logging\.log4j/log4j-core@.*$</packageUrl>
+    <cve>CVE-2026-49844</cve>
+  </suppress>
+  <suppress until="2027-06-30Z">
+    <notes>CVE-2023-35116 is disputed by the Jackson maintainers: an attacker cannot build the cyclic object
+      graph it needs. Accepted until 30 June 2027, then reviewed again. Owner: ravi, SEC-312.</notes>
+    <packageUrl regex="true">^pkg:maven/com\.fasterxml\.jackson\.core/jackson-databind@.*$</packageUrl>
+    <cve>CVE-2023-35116</cve>
+  </suppress>
+</suppressions>

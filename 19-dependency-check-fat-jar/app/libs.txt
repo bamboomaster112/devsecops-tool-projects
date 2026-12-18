@@ -1,0 +1,16 @@
+# The libraries packed into orders-service.jar, downloaded from Maven Central at run time.
+# set   path under https://repo1.maven.org/maven2/   sha256
+v1 org/apache/logging/log4j/log4j-core/2.14.1/log4j-core-2.14.1.jar ade7402a70667a727635d5c4c29495f4ff96f061f12539763f6f123973b465b0
+v1 org/apache/logging/log4j/log4j-api/2.14.1/log4j-api-2.14.1.jar 8caf58db006c609949a0068110395a33067a2bad707c3da35e959c0473f9a916
+v1 org/apache/commons/commons-text/1.9/commons-text-1.9.jar 0812f284ac5dd0d617461d9a2ab6ac6811137f25122dfffd4788a4871e732d00
+v1 com/fasterxml/jackson/core/jackson-databind/2.9.10.8/jackson-databind-2.9.10.8.jar 8fd3467359648c1ad89e91f2b8bb8ba75460b0b1fbff8ac4a3308af8b27501b6
+v1 com/fasterxml/jackson/core/jackson-core/2.9.10/jackson-core-2.9.10.jar 65fe26d7554a4409652c86ee38f2e94bc42934326d88b3c78c61f66ff2222c53
+v1 org/yaml/snakeyaml/1.33/snakeyaml-1.33.jar 11ff459788f0a2d781f56a4a86d7e69202cebacd0273d5269c4ae9f02f3fd8f0
+v1 org/apache/commons/commons-lang3/3.11/commons-lang3-3.11.jar 4ee380259c068d1dbe9e84ab52186f2acd65de067ec09beff731fca1697fdb16
+v2 org/apache/logging/log4j/log4j-core/2.26.1/log4j-core-2.26.1.jar 2ec8c3bf5a6d7c89be8620116a2fc973f7dda1ad0261ad393c4d4726edfd3dcb
+v2 org/apache/logging/log4j/log4j-api/2.26.1/log4j-api-2.26.1.jar f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822
+v2 org/apache/commons/commons-text/1.15.0/commons-text-1.15.0.jar 58d2da30f058512a1e7f914e39241deca4dff5c27a085b4ed2faa9e7208067f6
+v2 com/fasterxml/jackson/core/jackson-databind/2.23.1/jackson-databind-2.23.1.jar cf26cec378c03dd1608031508327240b1c639d12d0a9d1570120ce4c5e3cfb14
+v2 com/fasterxml/jackson/core/jackson-core/2.23.1/jackson-core-2.23.1.jar 1c12e69c46a89eef0d503b7e34bf9c9571e7e1d1b01e700b64bfea6f09c9b0c2
+v2 org/yaml/snakeyaml/2.7/snakeyaml-2.7.jar 2e194eba45a67dee19a4e272f4a04b18de8054e9f598b094382f6dae0b0e4b5e
+v2 org/apache/commons/commons-lang3/3.22.0/commons-lang3-3.22.0.jar 2ea88052c8662bf51874f4159467ba24b040b22dfd54d2596e11936896c76192

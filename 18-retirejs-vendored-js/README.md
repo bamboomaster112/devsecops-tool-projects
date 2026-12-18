@@ -6,7 +6,7 @@
 |---|---|
 | Tools | RetireJS 5.2.5, npm audit |
 | Run | `./18-retirejs-vendored-js/run.sh` |
-| Builds on | Practical DevSecOps CDP 4.2 and 4.3 (RetireJS and npm audit) |
+| Builds on | Practical DevSecOps CDP 4.2 and 4.23 (RetireJS and npm audit) |
 | Result | 12 checks |
 
 ## Did you know?
