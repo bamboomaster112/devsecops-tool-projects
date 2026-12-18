@@ -109,6 +109,9 @@ install_zip tflint 0.66.0 \
 install_zip tofu 1.13.12 \
   https://github.com/opentofu/opentofu/releases/download/v1.13.12/tofu_1.13.12_linux_amd64.zip \
   8b3aaaedb04ee0744419d9af85b19f86f7c2e9573c1624bb6cadd3d7ed4634db
+install_tgz dive 0.13.1 \
+  https://github.com/wagoodman/dive/releases/download/v0.13.1/dive_0.13.1_linux_amd64.tar.gz \
+  0970549eb4a306f8825a84145a2534153badb4d7dcf3febd1967c706367c3d0e
 install_tgz trivy 0.77.0 \
   https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz \
   c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
