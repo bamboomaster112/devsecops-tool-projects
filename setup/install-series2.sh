@@ -190,6 +190,16 @@ install_bin vexctl 0.4.4 \
   https://github.com/openvex/vexctl/releases/download/v0.4.4/vexctl-linux-amd64 \
   d315e2778af88b999ad4bba30a08aa2677ed701638e16c341b6d57b43c1e064d
 
+# --- GuardDog (project 73) ------------------------------------------------------------
+# GuardDog pins its own dependencies (yara-python, pygit2...), so it gets a venv of its own.
+GD_VENV="$HOME/.venvs/guarddog"
+if [[ -x "$GD_VENV/bin/guarddog" && "$("$GD_VENV/bin/guarddog" --version 2>/dev/null | tail -1)" == "3.2.0" ]]; then
+  skip guarddog 3.2.0
+else
+  log "Installing guarddog 3.2.0 into $GD_VENV"
+  python3 -m venv "$GD_VENV" && "$GD_VENV/bin/pip" install -q --disable-pip-version-check guarddog==3.2.0
+fi
+
 # --- Service mesh (project 69) -------------------------------------------------------
 # Linkerd publishes the edge CLI without a checksum file: this is the SHA-256 of the edge-26.12.4 asset.
 install_bin linkerd edge-26.12.4 \
