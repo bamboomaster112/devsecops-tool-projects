@@ -1,0 +1,8 @@
+{
+  "01202a44a78dbcc9feeb726059c0cf29_0": {
+    "author": "asha",
+    "comment": "Accepted: userId is an HMAC of the e-mail with a key Segment never sees, and no other personal data is sent. Approved by the DPO, ticket PRIV-17.",
+    "false_positive": false,
+    "ignored_at": "2026-12-01T10:00:00Z"
+  }
+}

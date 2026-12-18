@@ -63,6 +63,10 @@ install_tgz gosec 2.30.0 \
   https://github.com/securego/gosec/releases/download/v2.30.0/gosec_2.30.0_linux_amd64.tar.gz \
   3fcce2c4e802ff4169217874602a7df355e9a37bcb6ffaa34b08f3d5f336cdfb
 
+install_tgz bearer 2.1.3 \
+  https://github.com/Bearer/bearer/releases/download/v2.1.3/bearer_2.1.3_linux_amd64.tar.gz \
+  974d4ad7bb71bc578675684d444e345e8fbad91c85557aac035406ef5cc04c68
+
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then
   echo "The Series 1 venv is missing: run ./setup/install-extras.sh first." >&2
