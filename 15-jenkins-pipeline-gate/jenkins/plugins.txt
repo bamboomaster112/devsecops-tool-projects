@@ -1,0 +1,6 @@
+# Pipeline as code, Git checkout, credentials, configuration as code and the stage REST API.
+workflow-aggregator
+git
+credentials-binding
+configuration-as-code
+pipeline-stage-view

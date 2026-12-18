@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Install the tools that the Series 2 labs (13 onward) need on top of Series 1.
+#
+#   Single binaries  -> ~/.kbx/bin (lib/common.sh puts it first on PATH)
+#   Python tools     -> the Series 1 venv at ~/.venvs/devsecops (pinned versions)
+#   Container images -> pulled on first use by each lab, pinned by tag in the lab's run.sh
+#
+# Every downloaded archive is checked against the SHA-256 published with the release.
+# Safe to re-run: anything already at the pinned version is skipped.
+set -euo pipefail
+
+BIN="$HOME/.kbx/bin"
+VENV="${VENV:-$HOME/.venvs/devsecops}"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+mkdir -p "$BIN"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+
+log()  { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
+skip() { printf '    %s already at %s\n' "$1" "$2"; }
+
+# install_tgz <command> <version> <tarball url> <sha256> [path inside the tarball]
+install_tgz() {
+  local cmd="$1" version="$2" url="$3" sha="$4" member="${5:-$1}"
+  if [[ -x "$BIN/$cmd" && -f "$BIN/.$cmd.version" && "$(cat "$BIN/.$cmd.version")" == "$version" ]]; then
+    skip "$cmd" "$version"; return
+  fi
+  log "Installing $cmd $version"
+  curl -fsSL -o "$tmp/$cmd.tgz" "$url"
+  echo "$sha  $tmp/$cmd.tgz" | sha256sum -c --quiet
+  tar -xzf "$tmp/$cmd.tgz" -C "$tmp" "$member"
+  install -m 0755 "$tmp/$member" "$BIN/$cmd"
+  echo "$version" > "$BIN/.$cmd.version"
+}
+
+# --- CI tools (labs 13 to 16) ---------------------------------------------------
+install_tgz act 0.2.99 \
+  https://github.com/nektos/act/releases/download/v0.2.99/act_Linux_x86_64.tar.gz \
+  244abf6b011257ae959be907d618a8243863991020190c9107e151b545e32cdd
+install_tgz actionlint 1.7.12 \
+  https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+  8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+
+# --- Python tools -----------------------------------------------------------------
+if [[ ! -x "$VENV/bin/python" ]]; then
+  echo "The Series 1 venv is missing: run ./setup/install-extras.sh first." >&2
+  exit 1
+fi
+log "Installing pinned Python tools for Series 2 into $VENV"
+"$VENV/bin/pip" install -q -r "$HERE/requirements-series2.txt"
+
+log "Done. Binaries are in $BIN; lib/common.sh adds it to PATH for every lab."

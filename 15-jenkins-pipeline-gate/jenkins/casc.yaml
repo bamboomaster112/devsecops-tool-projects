@@ -1,0 +1,26 @@
+# Jenkins configuration as code: no setup wizard, no anonymous access, one credential.
+# ADMIN_PASSWORD and DEPLOY_TOKEN come from the container environment, set by run.sh at start.
+jenkins:
+  systemMessage: "KodeBox lab 15: pipeline as code with a security gate"
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: deploy-token
+              description: "Token the Deploy stage uses"
+              secret: "${DEPLOY_TOKEN}"
+unclassified:
+  location:
+    url: "http://127.0.0.1:8080/"

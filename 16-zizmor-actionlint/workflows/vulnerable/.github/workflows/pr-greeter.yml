@@ -1,0 +1,34 @@
+name: pr-greeter
+on:
+  pull_request_target:
+    types: [opened, edited]
+
+permissions: write-all
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Which files changed?
+        uses: tj-actions/changed-files@v45
+      - name: Say hello
+        run: echo "Thanks for '${{ github.event.pull_request.title }}'!"
+      - name: Post a comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr comment ${{ github.event.pull_request.number }} --body "Thanks!"
+
+  label:
+    needs: greet
+    runs-on: ubuntu-lates
+    steps:
+      - run: echo "labelling"
+
+  report:
+    needs: [greet, lable]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "done"

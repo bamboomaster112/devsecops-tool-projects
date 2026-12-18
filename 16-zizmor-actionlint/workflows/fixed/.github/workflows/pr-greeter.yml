@@ -1,0 +1,40 @@
+name: pr-greeter
+on:
+  pull_request:
+    types: [opened, edited]
+
+permissions: {}
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Which files changed?
+        run: git diff --name-only "origin/${GITHUB_BASE_REF}...HEAD" || true
+      - name: Say hello
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: echo "Thanks for '${PR_TITLE}'!"
+      - name: Post a comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR_NUMBER" --body "Thanks!"
+
+  label:
+    needs: greet
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "labelling"
+
+  report:
+    needs: [greet, label]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "done"

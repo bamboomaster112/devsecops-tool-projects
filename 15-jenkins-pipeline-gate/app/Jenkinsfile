@@ -1,0 +1,23 @@
+// Pipeline as code: this file lives in the app repository, next to the code it builds.
+pipeline {
+  agent any
+  options { timeout(time: 10, unit: 'MINUTES') }
+  stages {
+    stage('Lint Dockerfile') {
+      steps { sh 'hadolint --failure-threshold warning Dockerfile' }
+    }
+    stage('Secret scan') {
+      steps { sh 'gitleaks dir --redact --no-banner .' }
+    }
+    stage('Unit tests') {
+      steps { sh 'python3 -m unittest -v' }
+    }
+    stage('Deploy') {
+      steps {
+        withCredentials([string(credentialsId: 'deploy-token', variable: 'TOKEN')]) {
+          sh 'echo "Deploying with token $TOKEN"'
+        }
+      }
+    }
+  }
+}

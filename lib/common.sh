@@ -2,8 +2,8 @@
 # Source it from a project script:   source "$(dirname "$0")/../lib/common.sh"
 # shellcheck shell=bash
 
-# Python tools (Semgrep, Checkov, Bandit) live in a venv; put it first on PATH.
-export PATH="$HOME/.venvs/devsecops/bin:$HOME/.local/bin:$PATH"
+# Series 2 binaries live in ~/.kbx/bin and Python tools (Semgrep, Checkov, Bandit, ...) in a venv.
+export PATH="$HOME/.kbx/bin:$HOME/.venvs/devsecops/bin:$HOME/.local/bin:$PATH"
 
 KBX_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KBX_PASS=0
@@ -60,7 +60,7 @@ need() {  # need <command...>  -> stop early with a hint when a tool is missing
   local c
   for c in "$@"; do
     command -v "$c" >/dev/null 2>&1 || {
-      echo "missing command: $c (run ./setup/install-extras.sh, then source ~/.bashrc)" >&2
+      echo "missing command: $c (run ./setup/install-extras.sh and ./setup/install-series2.sh)" >&2
       exit 2
     }
   done
@@ -78,6 +78,14 @@ out_dir() {
 rand_hex() { python3 -c "import secrets,sys; print(secrets.token_hex(int(sys.argv[1])))" "${1:-16}"; }
 rand_alnum() {
   python3 -c "import secrets,string,sys; a=string.ascii_letters+string.digits; print(''.join(secrets.choice(a) for _ in range(int(sys.argv[1]))))" "${1:-36}"
+}
+
+# The job image for the Series 2 CI labs (Gitea Actions runner and act), built once on this box.
+KBX_CI_IMAGE="${KBX_CI_IMAGE:-kbx-ci:1}"
+ensure_ci_image() {
+  docker image inspect "$KBX_CI_IMAGE" >/dev/null 2>&1 && return 0
+  echo "    building the job image $KBX_CI_IMAGE (first run only)"
+  docker build -q -t "$KBX_CI_IMAGE" "$KBX_ROOT/lib/ci-image" >/dev/null
 }
 
 summary() {  # summary "<project name>"  -> prints the tally, returns non-zero on any FAIL

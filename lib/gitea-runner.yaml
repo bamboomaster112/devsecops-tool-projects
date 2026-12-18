@@ -1,0 +1,11 @@
+# act_runner settings for the Series 2 labs.
+# Jobs run one at a time in the kbx-ci job image, on the same Docker network as Gitea.
+log:
+  level: warn
+runner:
+  capacity: 1
+  timeout: 15m
+container:
+  network: kbx-ci
+  # The job image is built locally (lib/ci-image), so never try to pull it.
+  force_pull: false
