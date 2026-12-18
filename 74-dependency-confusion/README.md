@@ -33,7 +33,7 @@
 - `verdaccio/internal-before.yaml`: the internal registry as many companies run it: `'**'` proxies the public registry.
 - `verdaccio/internal-after.yaml`: `'@acme/*'` and `'acme-*'` with no proxy, then `'**'` proxying everything else.
 - `packages/internal`, `packages/scoped`: the real `acme-billing-utils` and `@acme/billing-utils` 1.2.0.
-- `packages/attacker`, `packages/attacker-scoped`: version 1.99.0 with a `preinstall` script that only writes `CONFUSED.txt` next to the project's `package.json`, naming the registry it came from and the host.
+- `packages/attacker`, `packages/attacker-scoped`: version 1.99.0 with a `preinstall` script (`collect.js`) that only writes `CONFUSED.txt` next to the project's `package.json`, naming the registry it came from and the host.
 - `app/package.json`: `invoice-service`, which depends on `acme-billing-utils@^1.2.0`.
 - `run.sh`: starts both registries on an `--internal` Docker network, creates the publishers' accounts, runs every npm command in a Node container on that network, and keeps storage, installs and lockfiles in `out/`.
 
