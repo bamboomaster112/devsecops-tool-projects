@@ -1,0 +1,15 @@
+id: kbx-sql-error
+info:
+  name: SQL error message for a quote in a parameter
+  author: kbx
+  severity: high
+  description: A single quote breaks the query and the database error comes back, a strong sign of SQL injection.
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/invoice?id=%27"
+    matchers:
+      - type: word
+        part: body
+        words: ["OperationalError", "unrecognized token"]
+        condition: or

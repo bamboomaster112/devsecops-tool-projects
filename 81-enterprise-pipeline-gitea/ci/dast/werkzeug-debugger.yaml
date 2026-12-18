@@ -1,0 +1,17 @@
+id: kbx-werkzeug-debugger
+info:
+  name: Werkzeug interactive debugger is reachable
+  author: kbx
+  severity: critical
+  description: The app runs with debug=True. The debugger console runs Python code for anyone who gets past its PIN.
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/console"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200]
+      - type: word
+        part: body
+        words: ["Werkzeug"]

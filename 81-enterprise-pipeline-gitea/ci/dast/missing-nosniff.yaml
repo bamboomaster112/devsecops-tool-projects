@@ -1,0 +1,15 @@
+id: kbx-missing-nosniff
+info:
+  name: X-Content-Type-Options header missing
+  author: kbx
+  severity: low
+  description: Without nosniff, browsers may guess a response's type and run it as script.
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers:
+      - type: word
+        part: header
+        words: ["X-Content-Type-Options"]
+        negative: true

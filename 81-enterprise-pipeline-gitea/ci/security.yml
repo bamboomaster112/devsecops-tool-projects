@@ -1,0 +1,47 @@
+# One pipeline, six gates. Every scanner writes SARIF to reports/; gates.py decides; backlog.py (project 78)
+# merges everything into one ranked list. Scanners never fail the job themselves: the gate step does.
+name: security
+on: [push]
+
+jobs:
+  pipeline:
+    runs-on: kbx
+    container:
+      image: kbx-ci-sec:1
+    env:
+      IMAGE: kbx81/billing-api:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          fetch-depth: 0
+      - name: Secrets (Gitleaks, whole history)
+        run: mkdir -p reports && gitleaks git --no-banner --redact --report-format sarif --report-path reports/gitleaks.sarif . || true
+      - name: SAST (Semgrep, Bandit)
+        run: |
+          semgrep scan --config .ci/semgrep-rules.yml --sarif -o reports/semgrep.sarif --metrics off --disable-version-check -q . || true
+          bandit -r . -x ./.ci,./reports -f sarif -o reports/bandit.sarif -q || true
+      - name: SCA (OSV-Scanner)
+        run: osv-scanner scan source -r --format sarif . > reports/osv.sarif 2>/dev/null || true
+      - name: IaC (Hadolint, Trivy config)
+        run: |
+          hadolint -f sarif Dockerfile > reports/hadolint.sarif || true
+          trivy config --quiet --format sarif -o reports/trivy-config.sarif deploy || true
+      - name: Build the image
+        run: docker build -q -t "$IMAGE" . > /dev/null && echo "built $IMAGE"
+      - name: Image (Trivy, client of the box's Trivy server)
+        run: trivy image --quiet --server http://kbx81-trivy:4954 --severity CRITICAL --ignore-unfixed --format sarif -o reports/trivy-image.sarif "$IMAGE" || true
+      - name: DAST (Nuclei against the running image)
+        run: |
+          docker rm -f kbx81-app >/dev/null 2>&1 || true
+          docker run -d --name kbx81-app --network kbx-ci "$IMAGE" >/dev/null
+          for i in $(seq 20); do curl -fs http://kbx81-app:5000/ >/dev/null && break; sleep 1; done
+          nuclei -duc -nc -silent -t .ci/dast -u http://kbx81-app:5000 -se reports/nuclei.sarif -jsonl -o reports/nuclei.jsonl || true
+          docker rm -f kbx81-app >/dev/null
+      - name: Gates
+        run: python3 .ci/gates.py reports
+      - name: One backlog (project 78)
+        if: always()
+        run: |
+          python3 .ci/backlog.py --sarif reports/*.sarif --out-md reports/backlog.md > reports/summary.json || true
+          echo "BACKLOG $(cat reports/summary.json)"
+          sed -n '3p;7,16p' reports/backlog.md
