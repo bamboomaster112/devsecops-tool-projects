@@ -220,9 +220,12 @@ if k8saudit_ok; then
 else
   log "Installing the Falco k8saudit plugin 0.18.0, json 0.7.4 and k8saudit-rules 0.18 (falcoctl verifies signatures)"
   mkdir -p "$tmp/k8a/plugins" "$tmp/k8a/rules" "$K8SAUDIT_DIR" "$K8SAUDIT_RULES_DIR"
-  docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$tmp/k8a:/out" falcosecurity/falcoctl:0.14.3 artifact install \
+  # falcoctl writes its own config under /etc/falcoctl, so it runs as root in its container; a second
+  # container hands the files back to this user (no sudo needed).
+  docker run --rm -u 0 -v "$tmp/k8a:/out" falcosecurity/falcoctl:0.14.3 artifact install \
     k8saudit:0.18.0 json:0.7.4 k8saudit-rules:0.18 --plugins-dir=/out/plugins --rulesfiles-dir=/out/rules 2>&1 \
     | grep -E 'verified|installed|ERROR' | sed 's/^/    /'
+  docker run --rm -v "$tmp/k8a:/out" alpine:3.22 chown -R "$(id -u):$(id -g)" /out
   cp "$tmp/k8a/plugins/libk8saudit.so" "$tmp/k8a/plugins/libjson.so" "$K8SAUDIT_DIR/"
   cp "$tmp/k8a/rules/k8s_audit_rules.yaml" "$K8SAUDIT_RULES_DIR/"
   k8saudit_ok || { echo "k8saudit plugin or rules checksum mismatch: refusing to use them" >&2; exit 1; }
