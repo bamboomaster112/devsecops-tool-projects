@@ -42,7 +42,7 @@ check "the PDF report and the data flow diagram were written" test -s "$OUT/as-i
 
 step "2. The review"
 note "model-fixed.yaml changes the system where the risk starts (lines marked REVIEW):"
-grep -n 'REVIEW' "$HERE/model-fixed.yaml" | sed 's/^\([0-9]*\):.*REVIEW: */      line \1: /; s/"$//' | cut -c1-110
+grep -n 'REVIEW' "$HERE/model-fixed.yaml" | grep -v '^[0-9]*:#' | sed 's/^\([0-9]*\):.*REVIEW: */      line \1: /; s/"$//' | cut -c1-110
 note "and decides the rest in risk_tracking: $(grep -cE '^  [a-z-]+@' "$HERE/model-fixed.yaml") entries, each with status, justification, ticket, date and reviewer."
 
 step "3. The reviewed system"

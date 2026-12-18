@@ -228,7 +228,7 @@ technical_assets:
       Save order:
         target: orders-db
         description: Order rows, written by the service account
-        protocol: sql-access-protocol-encrypted
+        protocol: sql-access-protocol-encrypted   # REVIEW: TLS to PostgreSQL
         authentication: credentials
         authorization: technical-user
         vpn: false
@@ -275,7 +275,7 @@ technical_assets:
     tags: [postgres]
     internet: false
     machine: container
-    encryption: transparent
+    encryption: transparent   # REVIEW: encryption at rest
     owner: Shop team
     confidentiality: confidential
     integrity: critical
