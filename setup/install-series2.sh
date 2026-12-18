@@ -164,6 +164,21 @@ install_tgz rbac-tool 1.20.0 \
   https://github.com/alcideio/rbac-tool/releases/download/v1.20.0/rbac-tool_v1.20.0_linux_amd64.tar.gz \
   f30d5e3bbb48df0c82950b15689883449f15cc70dd3c081144ed3dca1bcfbb55
 
+# --- Secrets in Git (project 67) ---------------------------------------------------
+install_tgz kubeseal 0.41.2 \
+  https://github.com/bitnami-labs/sealed-secrets/releases/download/v0.41.2/kubeseal-0.41.2-linux-amd64.tar.gz \
+  666b5db6788ad1dedb56e2d97064e1cc3779aa77bbd6f4b56b62beeb1941ed79
+install_bin sops 3.13.3 \
+  https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64 \
+  e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
+# age publishes signed proofs, not a checksum file: this is the SHA-256 of the v1.4.0 release asset.
+install_tgz age 1.4.0 \
+  https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz \
+  63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd age/age
+install_tgz age-keygen 1.4.0 \
+  https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz \
+  63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd age/age-keygen
+
 # --- SCAP Security Guide content (project 53) ----------------------------------------
 # The release zip holds content for every product (213 MB); only the Ubuntu 24.04 data stream is kept.
 SSG_VERSION=0.1.83

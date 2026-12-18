@@ -1,0 +1,6 @@
+# SOPS creation rules: which files are encrypted, for whom, and which fields. Only data and stringData are
+# encrypted, so names, labels and keys stay readable and diffs stay meaningful.
+creation_rules:
+  - path_regex: .*\.enc\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: AGE_RECIPIENT
