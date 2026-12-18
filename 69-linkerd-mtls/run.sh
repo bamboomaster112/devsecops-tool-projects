@@ -8,7 +8,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 source "$HERE/../lib/common.sh"
 # shellcheck source=../lib/kind.sh
 source "$HERE/../lib/kind.sh"
-need docker kind kubectl linkerd
+need docker kind kubectl linkerd jq
 OUT="$(out_dir "$HERE")"
 NS="kbx69"; NS_OUT="kbx69-outside"; IMG="kbx69-tools:1"
 GW_API="v1.2.1"; GW_API_SHA256="97598bf6ab3b33b9b5c5432bdd24de091e4e9c3aa0575ebb0710a2a19cd64d64"
@@ -22,7 +22,10 @@ cleanup() {
   [ -f "$OUT/gateway-api.yaml" ] && kubectl delete --ignore-not-found -f "$OUT/gateway-api.yaml" >/dev/null 2>&1
 }
 trap cleanup EXIT
-pod_of() { kubectl -n "$NS" get pod -l "app=$1" --field-selector=status.phase=Running -o jsonpath='{.items[0].metadata.name}'; }
+pod_of() {  # the running pod of a deployment, not one that is still terminating after a restart
+  kubectl -n "$NS" get pod -l "app=$1" -o json |
+    jq -r '[.items[] | select(.metadata.deletionTimestamp == null and .status.phase == "Running")][0].metadata.name'
+}
 sniff_start() {  # sniff_start <name> <seconds>: tcpdump on the orders pod's eth0, in an ephemeral container
   local pod; pod=$(pod_of orders)
   kubectl -n "$NS" debug "$pod" --image="$IMG" --image-pull-policy=IfNotPresent --profile=netadmin -c "$1" \

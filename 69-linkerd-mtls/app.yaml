@@ -54,7 +54,7 @@ spec:
         args:
         - |
           while true; do
-            code=$(curl -s -o /tmp/body -w '%{http_code}' -H "Authorization: Bearer $API_TOKEN" http://orders:8080/)
+            code=$(curl -s --max-time 5 -o /tmp/body -w '%{http_code}' -H "Authorization: Bearer $API_TOKEN" http://orders:8080/)
             echo "$(date +%T) GET /  $code  $(cat /tmp/body 2>/dev/null)"
             sleep 2
           done
