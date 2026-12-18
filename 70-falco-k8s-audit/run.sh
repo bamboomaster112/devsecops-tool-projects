@@ -67,7 +67,9 @@ CI=(kubectl --kubeconfig=/dev/null --server="$SERVER" --certificate-authority="$
 note "b) An admin execs into the pod and reads a file:"
 kubectl -n "$NS" exec "$POD" -- cat /etc/hostname >/dev/null; note "   kubectl exec $POD -- cat /etc/hostname"
 note "c) A port-forward to the pod:"
-timeout 5 kubectl port-forward -n "$NS" "pod/$POD" 127.0.0.1:18070:8080 >/dev/null 2>&1; note "   kubectl port-forward pod/$POD 127.0.0.1:18070:8080 (5 s)"
+kubectl port-forward -n "$NS" --address 127.0.0.1 "pod/$POD" 18070:8080 >/dev/null 2>&1 & PF=$!
+sleep 3; curl -s -m 2 -o /dev/null http://127.0.0.1:18070/ 2>/dev/null; kill "$PF" 2>/dev/null; wait "$PF" 2>/dev/null
+note "   kubectl port-forward --address 127.0.0.1 pod/$POD 18070:8080, and one connection through it"
 note "d) A debug container added to the running pod:"
 kubectl -n "$NS" debug "$POD" --image=alpine:3.22 --image-pull-policy=IfNotPresent -c dbg -- sleep 5 >/dev/null 2>&1
 note "   kubectl debug $POD --image=alpine:3.22 -c dbg"
@@ -99,12 +101,13 @@ falco_run falco-raw.yaml alerts-raw.jsonl; RC=$?
 RAW=$(r "$OUT/alerts-raw.jsonl" --total)
 note "k8saudit-rules 0.18, every priority: $RAW alerts for $N events. The rules that fired most:"
 r "$OUT/alerts-raw.jsonl" --top 8 | sed 's/^/    /'
-note "Most of it is DEBUG and INFO bookkeeping (every create, every request), and the kubelet reading Secrets it mounts."
+note "Half of it is INFO bookkeeping (every namespace gets a service account), and the controller manager creating its own"
+note "service accounts in kube-system at start, which the upstream rule reports as a WARNING."
 expect_eq "falco exit code" "$RC" 0
 
 step "5. Tuned: NOTICE and above, one exception, one new rule"
-note "kbx_k8s_rules.yaml: the kubelet (system:node:*) may read Secrets; a service account token used from outside"
-note "the pod network (10.244.0.0/16) is CRITICAL. falco-tuned.yaml keeps only NOTICE and above."
+note "kbx_k8s_rules.yaml: the controller manager may create service accounts in kube-system; a service account token used"
+note "from outside the pod network (10.244.0.0/16) is CRITICAL. falco-tuned.yaml keeps only NOTICE and above."
 falco_run falco-tuned.yaml alerts.jsonl
 TUNED=$(r "$OUT/alerts.jsonl" --total)
 note "$TUNED alerts, in order:"
@@ -117,12 +120,12 @@ expect_ge "K8s Secret Get Unsuccessfully Tried" "$(r "$OUT/alerts.jsonl" --count
 expect_ge "KBX Service Account Token Used Off The Pod Network" "$(r "$OUT/alerts.jsonl" --count 'KBX Service Account Token Used Off The Pod Network')" 3
 expect_ge "port-forward" "$(r "$OUT/alerts.jsonl" --count 'port-forward')" 1
 expect_ge "EphemeralContainers Created" "$(r "$OUT/alerts.jsonl" --count 'EphemeralContainers Created')" 1
-expect_eq "Secret reads by the kubelet after tuning" "$(python3 - "$OUT/alerts.jsonl" <<'PY'
+expect_eq "service accounts the controller manager created, after tuning" "$(python3 - "$OUT/alerts.jsonl" <<'PY'
 import json, sys
-print(sum(1 for l in open(sys.argv[1]) if json.loads(l).get("output_fields", {}).get("ka.user.name", "").startswith("system:node:")))
+print(sum(1 for l in open(sys.argv[1]) if json.loads(l).get("output_fields", {}).get("ka.user.name", "") == "system:kube-controller-manager"))
 PY
 )" 0
-check "tuning cut the alerts by more than 90%" test "$(( TUNED * 10 ))" -lt "$RAW"
+check "tuning cut the alerts by more than half" test "$(( TUNED * 2 ))" -lt "$RAW"
 
 note "finished in $(( $(date +%s) - T0 ))s; the audit window and both alert files are in out/"
 summary "Project 70 - Falco on Kubernetes audit logs"

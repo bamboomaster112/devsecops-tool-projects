@@ -1,8 +1,9 @@
 # Project 70: local additions to the upstream k8saudit rules.
 
-# 1. The kubelet reads the Secrets that its pods mount. That is how Kubernetes works, not an intrusion.
-- rule: K8s Secret Get Successfully
-  condition: and not ka.user.name startswith "system:node:"
+# 1. The controller manager creates the service accounts of its own controllers in kube-system when it starts.
+#    That is the control plane at work; anyone else creating one there is still reported.
+- rule: Service Account Created in Kube Namespace
+  condition: and not ka.user.name = "system:kube-controller-manager"
   override:
     condition: append
 
