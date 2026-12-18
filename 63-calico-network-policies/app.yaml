@@ -20,9 +20,9 @@ metadata:
 spec:
   containers:
     - name: db
-      image: alpine:3.22
+      image: busybox:1.37
       imagePullPolicy: IfNotPresent
-      # A stand-in for a database: answers on port 5432 with one line.
+      # A stand-in for a database: answers on port 5432 with one line (busybox has the httpd applet; alpine does not).
       command: ["sh", "-c", "mkdir -p /www && echo 'db: 42 customer records' > /www/index.html && exec httpd -f -p 5432 -h /www"]
       ports: [{containerPort: 5432}]
 ---

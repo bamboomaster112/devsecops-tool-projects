@@ -32,8 +32,8 @@ fact "NetworkPolicies are enforced by the network plugin: the cluster's CNI here
 
 step "0. The cluster, the database and three clients"
 kind_up
-docker image inspect alpine:3.22 >/dev/null 2>&1 || quiet docker pull alpine:3.22
-kind_load alpine:3.22
+for image in alpine:3.22 busybox:1.37; do docker image inspect "$image" >/dev/null 2>&1 || quiet docker pull "$image"; done
+kind_load alpine:3.22 busybox:1.37
 kubectl apply -f "$HERE/app.yaml" >/dev/null 2>&1   # the namespaces; their pods can race the default service account
 kind_wait_sa kbx63 kbx63-sandbox
 kubectl apply -f "$HERE/app.yaml" >/dev/null
