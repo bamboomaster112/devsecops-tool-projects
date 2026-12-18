@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Findings reviewed and accepted. Each entry: what, why it is safe, who checked it. -->
+<FindBugsFilter>
+  <!-- COMMAND_INJECTION in toText(): pdftotext gets the path as one argument (no shell), and inside()
+       keeps the path in the reports folder. Reviewed by asha, ticket SEC-412. -->
+  <Match>
+    <Class name="com.kbx.billing.ReportService"/>
+    <Method name="toText"/>
+    <Bug pattern="COMMAND_INJECTION"/>
+  </Match>
+</FindBugsFilter>
