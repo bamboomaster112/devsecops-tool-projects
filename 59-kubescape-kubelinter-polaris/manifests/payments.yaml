@@ -1,0 +1,81 @@
+# The payments app as it was first deployed: it works, and almost every default is the risky one.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-api
+  namespace: payments
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: payments-api}
+  template:
+    metadata:
+      labels: {app: payments-api}
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/kbx/payments-api:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_PASSWORD
+              value: "changeme-in-prod"
+          volumeMounts:
+            - name: docker-sock
+              mountPath: /var/run/docker.sock
+      volumes:
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-worker
+  namespace: payments
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: payments-worker}
+  template:
+    metadata:
+      labels: {app: payments-worker}
+    spec:
+      hostNetwork: true
+      containers:
+        - name: worker
+          image: ghcr.io/kbx/payments-worker:1.4
+          securityContext:
+            privileged: true
+            capabilities:
+              add: ["NET_ADMIN", "SYS_ADMIN"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-api
+  namespace: payments
+spec:
+  type: NodePort
+  selector: {app: payments-api}
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: payments-default-admin
+subjects:
+  - kind: ServiceAccount
+    name: default
+    namespace: payments
+roleRef:
+  kind: ClusterRole
+  name: cluster-admin
+  apiGroup: rbac.authorization.k8s.io

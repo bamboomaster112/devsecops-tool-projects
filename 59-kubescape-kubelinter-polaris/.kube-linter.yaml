@@ -1,0 +1,16 @@
+# kube-linter's defaults, plus four built-in checks that are off by default and one custom check.
+# (--add-all-built-in turns on everything, including style checks such as sorted-keys: too much noise to act on.)
+checks:
+  include:
+    - cluster-admin-role-binding
+    - no-liveness-probe
+    - no-readiness-probe
+    - non-isolated-pod
+customChecks:
+  # The built-in env-var-secret check only looks for "secret" in the name; this one also catches passwords and tokens.
+  - name: env-var-credential
+    template: env-var
+    params:
+      name: "(?i).*(password|passwd|secret|token|api_?key).*"
+      value: ".+"
+    remediation: Read the value from a Secret with valueFrom.secretKeyRef instead of writing it in the manifest.

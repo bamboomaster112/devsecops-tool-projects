@@ -143,6 +143,18 @@ install_tgz helm 4.3.3 \
   https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz \
   6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656 linux-amd64/helm
 
+# --- Kubernetes manifest scanners (project 59) --------------------------------------
+install_bin kubescape 4.0.23 \
+  https://github.com/kubescape/kubescape/releases/download/v4.0.23/kubescape_4.0.23_linux_amd64 \
+  f45a23693afc143b0930bc8980c392f575fb9f833e17322ea8ba6e90aa4083b2
+# kube-linter publishes Sigstore bundles, not checksum files: this is the SHA-256 of the v0.8.3 release asset.
+install_tgz kube-linter 0.8.3 \
+  https://github.com/stackrox/kube-linter/releases/download/v0.8.3/kube-linter-linux.tar.gz \
+  1a6d8419b11971372971fdbc22682b684ebfb7cf1c39591662d1b6ca736c41df
+install_tgz polaris 10.2.9 \
+  https://github.com/FairwindsOps/polaris/releases/download/v10.2.9/polaris_10.2.9_linux_amd64.tar.gz \
+  640b40ab485fd4bf139ab7f3b0cecaa2ac678955d6dd165f09d2eacac1b9f666
+
 # --- SCAP Security Guide content (project 53) ----------------------------------------
 # The release zip holds content for every product (213 MB); only the Ubuntu 24.04 data stream is kept.
 SSG_VERSION=0.1.83

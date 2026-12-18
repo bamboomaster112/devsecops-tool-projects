@@ -1,0 +1,8 @@
+# Defaults that get a demo running anywhere. Production overrides them in values-prod.yaml.
+image:
+  repository: ghcr.io/kbx/payments-api
+  tag: latest
+replicas: 1
+resources: {}
+securityContext: {}
+podSecurityContext: {}
