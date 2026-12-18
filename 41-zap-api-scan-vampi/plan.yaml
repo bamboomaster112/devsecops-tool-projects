@@ -1,0 +1,31 @@
+# ZAP Automation Framework plan for an API: import the OpenAPI file, let the passive rules look at the
+# responses, then actively attack every operation. run.sh fills in @TARGET@ and @REPORT@.
+env:
+  contexts:
+    - name: api
+      urls: ["@TARGET@"]
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  - type: openapi
+    parameters:
+      apiFile: /zap/wrk/openapi.json
+      context: api
+      targetUrl: "@TARGET@"
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: activeScan
+    parameters:
+      context: api
+      maxScanDurationInMins: 8
+      maxRuleDurationInMins: 2
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: medium
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: "@REPORT@"
