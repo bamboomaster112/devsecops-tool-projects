@@ -1,0 +1,11 @@
+# Stands in for registry.npmjs.org: anyone with an account can publish any unclaimed name.
+storage: /verdaccio/storage/data
+auth:
+  htpasswd:
+    file: /verdaccio/conf/htpasswd
+    max_users: -1
+packages:
+  '**':
+    access: $all
+    publish: $authenticated
+log: {type: stdout, format: pretty, level: warn}

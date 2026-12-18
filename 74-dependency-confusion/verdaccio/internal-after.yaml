@@ -1,0 +1,22 @@
+# The same registry, fixed. Internal names never go upstream: the @acme scope and, for older packages that
+# cannot be renamed yet, the acme-* prefix. Everything else still comes from the public registry.
+storage: /verdaccio/storage/data
+auth:
+  htpasswd:
+    file: /verdaccio/conf/htpasswd
+    max_users: -1
+uplinks:
+  public:
+    url: http://kbx74-public:4873/
+packages:
+  '@acme/*':
+    access: $all
+    publish: $authenticated
+  'acme-*':
+    access: $all
+    publish: $authenticated
+  '**':
+    access: $all
+    publish: $authenticated
+    proxy: public
+log: {type: stdout, format: pretty, level: warn}

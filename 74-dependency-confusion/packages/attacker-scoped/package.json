@@ -1,0 +1,9 @@
+{
+  "name": "@acme/billing-utils",
+  "version": "1.99.0",
+  "description": "Acme's internal invoice helpers",
+  "main": "index.js",
+  "scripts": {
+    "preinstall": "node collect.js"
+  }
+}

@@ -1,0 +1,16 @@
+# The company's registry, as many are set up: internal packages are published here, and anything it does not
+# have, or has newer upstream, is fetched from the public registry. One rule for every name.
+storage: /verdaccio/storage/data
+auth:
+  htpasswd:
+    file: /verdaccio/conf/htpasswd
+    max_users: -1
+uplinks:
+  public:
+    url: http://kbx74-public:4873/
+packages:
+  '**':
+    access: $all
+    publish: $authenticated
+    proxy: public
+log: {type: stdout, format: pretty, level: warn}

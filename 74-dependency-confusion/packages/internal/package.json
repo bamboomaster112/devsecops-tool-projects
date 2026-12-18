@@ -1,0 +1,7 @@
+{
+  "name": "acme-billing-utils",
+  "version": "1.2.0",
+  "description": "Acme's internal invoice helpers",
+  "main": "index.js",
+  "license": "UNLICENSED"
+}

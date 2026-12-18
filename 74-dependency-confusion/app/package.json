@@ -1,0 +1,8 @@
+{
+  "name": "invoice-service",
+  "version": "3.4.0",
+  "private": true,
+  "dependencies": {
+    "acme-billing-utils": "^1.2.0"
+  }
+}
