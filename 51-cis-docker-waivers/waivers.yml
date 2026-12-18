@@ -1,0 +1,16 @@
+# Reviewed exceptions to the CIS Docker Benchmark profile. Each one names the control, why it is accepted,
+# who accepted it, and until when. After the date, the control counts again.
+
+docker-5.21:
+  expiration_date: 2027-06-30
+  run: true
+  justification: >-
+    Docker applies its default seccomp profile to every container that does not opt out, but this profile
+    version only passes when --security-opt seccomp=... is written out. Checked with docker info
+    (Security Options: seccomp). Reviewed by platform security, SEC-501.
+
+docker-5.26:
+  expiration_date: 2026-12-01
+  run: true
+  justification: >-
+    The legacy orders app has no health endpoint yet; it was due by 1 December 2026 (APP-88).
