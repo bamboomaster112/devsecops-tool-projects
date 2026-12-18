@@ -147,6 +147,18 @@ else
   rm -f "$tmp/ssg.zip"
 fi
 
+# --- Podman (project 57) ----------------------------------------------------------
+# Rootless Podman needs the distribution's package: newuidmap and newgidmap are setuid helpers, and on Ubuntu
+# 24.04 an AppArmor profile lets podman create user namespaces. This is the only step that uses sudo.
+if command -v podman >/dev/null 2>&1; then
+  skip podman "$(podman --version | awk '{print $3}')"
+elif sudo -n true 2>/dev/null && command -v apt-get >/dev/null 2>&1; then
+  log "Installing podman with apt (sudo)"
+  sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman >/dev/null
+else
+  echo "    podman is missing and sudo is not available: install it to run project 57" >&2
+fi
+
 # --- Python tools -----------------------------------------------------------------
 if [[ ! -x "$VENV/bin/python" ]]; then
   echo "The Series 1 venv is missing: run ./setup/install-extras.sh first." >&2
