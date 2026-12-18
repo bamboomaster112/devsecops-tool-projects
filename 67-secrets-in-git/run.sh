@@ -88,14 +88,18 @@ check "the diff touches the user field" bash -c "git -C '$REPO' show -U0 HEAD | 
 
 step "4. gitleaks on the repository"
 gitleaks git "$REPO" --no-banner --report-format json --report-path "$OUT/gitleaks.json" >/dev/null 2>&1
-note "Findings: $(jq length "$OUT/gitleaks.json")"
+note "Default rules: $(jq length "$OUT/gitleaks.json") findings"
 jq -r '.[] | "      commit \(.Commit[0:7])  \(.File)  \(.RuleID)"' "$OUT/gitleaks.json"
-if jq -e '.[] | select(.File == "db-creds.yaml")' "$OUT/gitleaks.json" >/dev/null 2>&1; then
-  note "The plain Secret is still in commit 1: deleting the file did not remove it from history. Rotate that password."
-else
-  note "gitleaks has no rule for this Secret, but git show HEAD~2:db-creds.yaml still gives it back: history keeps it."
+note "The sealed file's ciphertext looks like a key to the generic rule: a false positive, and a common one."
+gitleaks git "$REPO" --no-banner --config "$HERE/gitleaks.toml" --report-format json --report-path "$OUT/gitleaks-tuned.json" >/dev/null 2>&1
+note "With gitleaks.toml (default rules, *.sealed.yaml allowed): $(jq length "$OUT/gitleaks-tuned.json") findings"
+jq -r '.[] | "      commit \(.Commit[0:7])  \(.File)  \(.RuleID)"' "$OUT/gitleaks-tuned.json"
+if jq -e '.[] | select(.File == "db-creds.yaml")' "$OUT/gitleaks-tuned.json" >/dev/null 2>&1; then
+  note "What is left is real: the plain Secret in the first commit. Deleting the file did not remove it from history; rotate it."
 fi
-check "gitleaks finds nothing in the sealed or SOPS files" bash -c "! jq -r '.[].File' '$OUT/gitleaks.json' | grep -qE 'sealed|enc'"
+check "the default rules flag the sealed file (false positive)" bash -c "jq -r '.[].File' '$OUT/gitleaks.json' | grep -q sealed"
+check "after tuning, nothing in the sealed or SOPS files" bash -c "! jq -r '.[].File' '$OUT/gitleaks-tuned.json' | grep -qE 'sealed|enc'"
+check "after tuning, the plain Secret in history is still found" bash -c "jq -r '.[].File' '$OUT/gitleaks-tuned.json' | grep -qx 'db-creds.yaml'"
 
 note "finished in $(( $(date +%s) - T0 ))s; the repository, keys and reports are in out/ (lab keys only)"
 summary "Project 67 - Secrets in Git, safely"

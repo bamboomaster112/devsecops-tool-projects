@@ -1,0 +1,10 @@
+# gitleaks config for a GitOps repository: the default rules, plus one allowlist.
+# Sealed Secrets ciphertext is long, random-looking base64 under keys like "password:", which the generic
+# rules flag. It is safe to commit (only the cluster's controller can decrypt it), so those files are allowed.
+# A plain Secret, or a SOPS file whose values are not ENC[...], is still reported.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Sealed Secrets: encrypted for one cluster's controller"
+paths = ['''\.sealed\.yaml$''']
