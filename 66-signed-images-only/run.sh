@@ -49,7 +49,7 @@ TOML
 for _ in $(seq 20); do curl -fs "http://$PUSH/v2/" >/dev/null && break; sleep 1; done
 note "registry:3 on the kind network as $REG (the cluster's view) and on 127.0.0.1:5066 here (where we push)."
 note "Names ending in .local count as plain-HTTP registries for Cosign and policy-controller; containerd gets a hosts.toml."
-check "the registry answers" curl -fs "http://$PUSH/v2/"
+check "the registry answers" bash -c "curl -fs http://$PUSH/v2/ >/dev/null"
 
 step "1. Build, push and sign"
 SIGNED=$(build signed 1.0.0); UNSIGNED=$(build unsigned 1.0.1)
@@ -67,7 +67,7 @@ helm upgrade --install policy-controller policy-controller --repo https://sigsto
   --version "$PC_CHART" -n cosign-system --create-namespace --wait --timeout 6m >/dev/null
 kubectl create namespace "$NS" >/dev/null 2>&1
 kubectl label namespace "$NS" policy.sigstore.dev/include=true --overwrite >/dev/null
-sed "s|PUBLIC_KEY|$(sed 's/^/        /' "$OUT/cosign.pub" | sed ':a;N;$!ba;s/\n/\\n/g')|" > "$OUT/policy.yaml" <<'YAML'
+{ cat <<'YAML'
 apiVersion: policy.sigstore.dev/v1beta1
 kind: ClusterImagePolicy
 metadata:
@@ -76,10 +76,12 @@ spec:
   images:
     - glob: "registry.local:5000/kbx66/**"
   authorities:
+    # A key authority with no ctlog section: the signature is checked against this key only, with no
+    # transparency log lookup (the lab key's signatures were never uploaded to Rekor).
     - key:
         data: |
-PUBLIC_KEY
 YAML
+  sed 's/^/          /' "$OUT/cosign.pub"; } > "$OUT/policy.yaml"
 kubectl apply -f "$OUT/policy.yaml" >/dev/null; sleep 5
 note "policy-controller $(kubectl -n cosign-system get deploy policy-controller-webhook -o jsonpath='{.spec.template.spec.containers[0].image}' | sed 's/@.*//; s/.*://') in cosign-system; namespace $NS opted in with policy.sigstore.dev/include=true."
 note "ClusterImagePolicy kbx66-signed: images under $REG/kbx66/ need a signature from out/cosign.pub."
