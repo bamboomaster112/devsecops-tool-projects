@@ -1,0 +1,30 @@
+# A fuzzing (DAST) template: add a quote to each query parameter, one at a time, and look for a database error.
+id: kbx-sqli-error-based
+
+info:
+  name: SQL error after a quote in a query parameter
+  author: kbx
+  severity: high
+  tags: kbx,dast,sqli
+
+http:
+  - pre-condition:
+      - type: dsl
+        dsl:
+          - 'method == "GET"'
+
+    fuzzing:
+      - part: query
+        type: postfix
+        mode: single
+        fuzz:
+          - "'"
+
+    stop-at-first-match: true
+    matchers:
+      - type: regex
+        part: body
+        regex:
+          - 'sqlite3\.OperationalError'
+          - 'You have an error in your SQL syntax'
+          - 'unterminated quoted string'

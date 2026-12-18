@@ -1,0 +1,33 @@
+# A fuzzing (DAST) template: replace each query parameter with an HTML marker and check that it comes back
+# unescaped in an HTML response.
+id: kbx-reflected-xss
+
+info:
+  name: Query parameter reflected unescaped in HTML
+  author: kbx
+  severity: medium
+  tags: kbx,dast,xss
+
+http:
+  - pre-condition:
+      - type: dsl
+        dsl:
+          - 'method == "GET"'
+
+    fuzzing:
+      - part: query
+        type: replace
+        mode: single
+        fuzz:
+          - '"><kbx-xss-43>'
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: body
+        words:
+          - '"><kbx-xss-43>'
+      - type: word
+        part: header
+        words:
+          - "text/html"
