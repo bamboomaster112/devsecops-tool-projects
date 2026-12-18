@@ -19,7 +19,8 @@ cleanup() { kubectl delete namespace "$NS" --wait=false >/dev/null 2>&1; pkill -
 trap cleanup EXIT
 r() { python3 "$HERE/falco_report.py" "$@"; }
 falco_run() {  # falco_run <config> <alerts file>: Falco over out/logs/audit.jsonl, no driver, no network
-  docker run --rm --network none -e HOST_ROOT=/ \
+  # Falco exits at the end of the file; the timeout (SIGINT, like Ctrl-C) is only a safety net.
+  timeout -s INT 300 docker run --rm --network none -e HOST_ROOT=/ \
     -v "$HERE/$1:/kbx/falco.yaml:ro" -v "$RULES:/kbx/rules:ro" -v "$HERE:/kbx/local:ro" \
     -v "$PLUGINS:/kbx/plugins:ro" -v "$OUT/logs:/kbx/logs:ro" \
     --entrypoint /usr/bin/falco "$FALCO_IMAGE" -c /kbx/falco.yaml --disable-source syscall \
