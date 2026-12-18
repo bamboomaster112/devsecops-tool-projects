@@ -22,7 +22,7 @@ cleanup() {
 }
 trap cleanup EXIT
 pod() {  # pod <name> <image> [labels]: try to create a pod; print what the API server says
-  kubectl -n "$NS" run "$1" --image="$2" --restart=Never ${3:+--labels="$3"} --command -- sleep 3600 2>&1 | tr '\n' ' ' | cut -c1-230
+  kubectl -n "$NS" run "$1" --image="$2" --restart=Never ${3:+--labels="$3"} 2>&1 | tr '\n' ' ' | cut -c1-230
 }
 
 banner "Project 64 - OPA Gatekeeper: policy in Rego" \
