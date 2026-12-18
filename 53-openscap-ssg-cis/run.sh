@@ -57,7 +57,7 @@ expect_eq "result of package_httpd_removed" "$(s tailored --result package_httpd
 
 step "3. Generate the fix from the results and rebuild"
 mkdir -p "$OUT/build"
-docker run --rm -v "$HERE/tailoring.xml:/tailoring.xml:ro" -v "$OUT:/out" kbx53-scan:legacy oscap xccdf generate fix \
+docker run --rm --user "$(id -u):$(id -g)" -v "$HERE/tailoring.xml:/tailoring.xml:ro" -v "$OUT:/out" kbx53-scan:legacy oscap xccdf generate fix \
   --fix-type bash --tailoring-file /tailoring.xml --result-id "xccdf_org.open-scap_testresult_$WEB" \
   --output /out/build/fix.sh /out/tailored.xml 2>"$OUT/fix.err"
 note "fix.sh: $(grep -c 'BEGIN fix' "$OUT/build/fix.sh") fixes, one for each failed rule and none for rules that passed. The first one:"
