@@ -60,7 +60,7 @@ while IFS=$'\t' read -r cve ghsa pkg status why statement; do
   else vexctl create --author "status-report security team" "${args[@]}" --file "$OUT/vex.json" >/dev/null 2>&1; fi
 done < "$HERE/triage.tsv"
 note "triage.tsv -> out/vex.json: $(jq '.statements | length' "$OUT/vex.json") statements for product $P"
-jq -r '.statements[] | "    \(.vulnerability.name)  \(.status)  \(.justification // "")\(.action_statement // "" | .[0:60])"' "$OUT/vex.json"
+jq -r '.statements[] | "    \(.vulnerability.name)  \(.status)  \(.justification // "")\(.action_statement // "" | .[0:100])"' "$OUT/vex.json"
 note "Each statement also names the GHSA alias: Grype reports Python advisories by GHSA id, Trivy by CVE id."
 expect_eq "not_affected statements" "$(jq '[.statements[] | select(.status == "not_affected")] | length' "$OUT/vex.json")" 6
 
