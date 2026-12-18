@@ -1,0 +1,25 @@
+# ZAP Automation Framework plan: spider the target, wait for the passive scan, write a JSON report.
+# No active attacks: this is the same kind of scan as zap-baseline.py. TARGET comes from the environment.
+env:
+  contexts:
+    - name: shop
+      urls: ["${TARGET}"]
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+  - type: spider
+    parameters:
+      context: shop
+      maxDuration: 2
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: ${REPORT}
