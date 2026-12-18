@@ -1,0 +1,24 @@
+name: kbx-asvs-v3
+title: OWASP ASVS 5.0.0 V3 Web Frontend Security, cookie and header requirements
+maintainer: DevSecOps Tool Projects
+copyright: DevSecOps Tool Projects
+license: Apache-2.0
+summary: >-
+  Ten requirements from ASVS 5.0.0 sections V3.3 (Cookie Setup) and V3.4 (Browser Security Mechanism
+  Headers), tested against a running application over HTTPS.
+version: 1.0.0
+supports:
+  - platform: os
+inputs:
+  - name: base_url
+    description: The application's base URL
+    value: https://shop:8443
+  - name: asvs_level
+    description: Run requirements up to this ASVS level (1, 2 or 3)
+    value: 2
+  - name: paths
+    description: GET paths to test; "all responses" includes errors, so a path that does not exist is one of them
+    value: [/, /static/app.js, /api/me, /no-such-page]
+  - name: foreign_origin
+    description: An Origin the application must not trust
+    value: https://evil.example
